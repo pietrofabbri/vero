@@ -31,6 +31,7 @@ export function altreForme(testo) {
   for (const m of t.matchAll(re("(\\p{L}+)(?:'anni|enn[eio])"))) { const w = m[1].toLowerCase().replace(/^(?:ultra|over)/, ""), x = inCifre(w + "a") || inCifre(w + "i") || inCifre(w + "e") || inCifre(w + "o"); if (x) v.add(x); }
   const quanti = (w) => (/^un[oa']?$/i.test(w) ? 1 : /\d/.test(w) ? +w : inCifre(w));
   for (const m of t.matchAll(re("(\\d+|\\p{L}+) (dozzine|decine|secoli|decenni|settimane|lustri|anni)"))) { const x = quanti(m[1]); if (x) v.add(x * { dozzine: 12, decine: 10, secoli: 100, decenni: 10, settimane: 7, lustri: 5, anni: 12 }[m[2].toLowerCase()]); }
+  if (re("dimezz\\p{L}+|la metà").test(t)) for (const m of t.matchAll(/(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)(?![\d]|[.,]\d)/g)) v.add(cifra(m[1]) / 2);
   if (re("un anno e mezzo").test(t)) v.add(18); if (re("ogni settimana|alla settimana|settimanal\\p{L}+").test(t)) v.add(7);
   if (re("mezzo centimetro").test(t)) v.add(5); if (re("mezzo chilo").test(t)) v.add(500); if (re("mezzo litro").test(t)) v.add(500); if (re("mezzo chilometro").test(t)) v.add(500);
   if (re("la metà|metà|dimezz\\p{L}+").test(t)) v.add(50); // e in percentuale:
@@ -94,7 +95,8 @@ export function filtraDati(gruppi, originale, modificato, lingua) {
   const cOra = (v, forme) => typeof v === "string" && forme.has(v);
   const cE = (v, forme, altri) => v !== null && (pari(v) || forme.has(v) || altri.includes(v) || cOra(v, forme));
   // «alle otto e mezza»: il motore vede un «otto» in più, che è l'ora già ritrovata.
-  const oraDetta = (x, forme, altri) => { const v = valore(x); return typeof v === "number" && forme.has("parola:" + v) && (pomeriggio(v, altri) || altri.some((k) => typeof k === "string" && (k.startsWith(v + ":") || k.startsWith(v + 12 + ":")))); };
+  const stessaOra = (v, forme) => { const altre = forme === fO ? fN : fO; return [...forme].some((k) => typeof k === "string" && (k.startsWith(v + ":") || k.startsWith(v + 12 + ":")) && altre.has(k)); };
+  const oraDetta = (x, forme, altri) => { const v = valore(x); return typeof v === "number" && forme.has("parola:" + v) && (stessaOra(v, forme) || pomeriggio(v, altri) || altri.some((k) => typeof k === "string" && (k.startsWith(v + ":") || k.startsWith(v + 12 + ":")))); };
   const resto = (x, testo) => /^0+$/.test(x) && /\d[.:]00(?!\d)/.test(testo); // il «00» di «19:00»
   const unOrario = (x, testo, forme) => { const n = /^\d{1,2}$/.test(x) ? +x : null; return n !== null && forme.has(`${n % 24}:0`) && re(`(?:alle|dalle|delle|le|ore|all')\\s*${x}`).test(testo); };
   const quasiArticolo = (x, testo) => /^due$/i.test(x) && re("(?:quest[ei]|quell[ei]|quei|l[ei]|i|nell[ei]|dell[ei]|dei|entramb[ei]|tutt[ei] e) due").test(testo);
@@ -109,7 +111,7 @@ export function filtraDati(gruppi, originale, modificato, lingua) {
     if (g.nome === "Codice") return g;
     // Il motore accoppia in ordine: se uno dei due dati c'è anche dall'altra parte, la coppia è sbagliata e l'altro si guarda da solo.
     const via = [...g.via], nuovi = [...g.nuovi], cambiati = [];
-    for (const x of g.cambiati) { const a = spiegatoO(x.original), b = spiegatoN(x.candidate); if (a === b) cambiati.push(x); else if (a) nuovi.push(x.candidate); else via.push(x.original); }
+    for (const x of g.cambiati) { const a = spiegatoO(x.original), b = spiegatoN(x.candidate); if (a && b) continue; if (!a && !b) cambiati.push(x); else if (a) nuovi.push(x.candidate); else via.push(x.original); }
     return { ...g, via, nuovi, cambiati };
   });
   return gruppi.map((g) => g.nome === "Data" || g.nome === "Codice" ? g : ({ ...g,
@@ -124,6 +126,8 @@ export function precisazioniPerse(incerte, originale, modificato) {
   const intorno = (testo, dato) => { const n = /\d[\d.,:]*|\p{L}+/u.exec(dato); if (!n) return null; const t = testo.replace(/\s/g, " "), i = t.search(new RegExp(P + n[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + F, "u")); return i < 0 ? null : { attorno: t.slice(Math.max(0, i - 50), i).split(/\d[\d.,]*|[;:]/).at(-1) + " # " + t.slice(i + n[0].length, i + n[0].length + 28).split(/[.;:,]|\d/)[0], dove: estratto(t, i, i + n[0].length) }; };
   const out = [];
   for (const x of incerte) {
+    const inMeno = (dato, testo) => /^(?:meno|più) di /i.test(dato) && re("in " + dato).test(testo.replace(/\s+/g, " ")); // «un quarto in meno di dieci anni prima»: il «meno» è del quarto
+    if (inMeno(x.original, originale) || inMeno(x.candidate, modificato)) continue;
     const numero = (s) => (/[€$£]?\s?\d.*$/.exec(s) || [s])[0], conO = PRECISA.test(x.original), corto = conO ? x.candidate : x.original;
     const nudo = intorno(conO ? modificato : originale, numero(corto)), pieno = intorno(conO ? originale : modificato, numero(conO ? x.original : x.candidate) === (conO ? x.original : x.candidate) ? x[conO ? "original" : "candidate"].split(" ").slice(-1)[0] : numero(conO ? x.original : x.candidate));
     if (!nudo || PRECISA.test(nudo.attorno)) continue;
@@ -142,6 +146,9 @@ const CONTRARI = { it: [["prima", "dopo"], ["aument\\p{L}+|increment\\p{L}+", "d
 const ORDINE = /^\s*[«“"]?(?:Non\s+)?\p{Lu}?\p{L}+(?:ate|ete|ite|ateli|atela|atelo|atele|etelo|etela|etevi|atevi)(?!\p{L})/u, SOLO = re("(?:può|possono|potrà|potranno) (?:\\p{L}+ ){0,2}(?:solo|soltanto|solamente|esclusivamente)");
 /** Vero se le due frasi, dette con parole diverse, negano o obbligano allo stesso modo. */
 export function stessoSenso(tipo, a, b, lingua) {
+  // La frase c'è ancora tutta, parola per parola, dentro una più lunga: il resto viene da un'altra frase.
+  const nuda = (f) => (f.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(" "), na = nuda(a), nb = nuda(b);
+  if (na !== nb && Math.min(na.split(" ").length, nb.split(" ").length) >= 5 && (` ${nb} `.includes(` ${na} `) || ` ${na} `.includes(` ${nb} `)) && !/(?:^| )(?:non|no|not|ne|nicht|kein\w*)$/.test((na.length < nb.length ? nb : na).split(na.length < nb.length ? na : nb)[0].trim())) return true;
   // Il motore segnala anche un «dopo» che sparisce («arriva dopo due mesi», «passano due mesi»): conta solo se arriva il suo contrario.
   if (tipo === "opposites" && CONTRARI[lingua]) return !CONTRARI[lingua].some(([p, q]) => (re(p).test(a) && !re(q).test(a) && re(q).test(b) && !re(p).test(b)) || (re(q).test(a) && !re(p).test(a) && re(p).test(b) && !re(q).test(b)));
   if (lingua !== "it") return false;
