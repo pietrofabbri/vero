@@ -11,7 +11,9 @@ Pagina unica, lettura di Word, PDF e testo, tre controlli, rapporto da firmare e
 
 **Errori messi apposta in testi veri.** Confronto: 218 modifiche su 218 segnalate (numeri, anni, «non» tolti, «può» diventato «deve»), nessun falso allarme su 149 coppie uguali o con una parola cambiata. Coerenza: 24 errori su 27. Le frasi le ha scritte Claude, che ha scritto anche le regole, e alcune regole sono state corrette guardandole: non è una prova alla cieca.
 
-**Non provato:** Firefox e Safari, un telefono vero, i cataloghi veri dal sito online.
+**Cataloghi veri (26 dicembre),** solo Crossref e Open Library, dal terminale. Nessuna delle 3 opere inventate risulta trovata. Trovato e corretto in REV un difetto: tre libri giusti erano confrontati con una loro recensione (R-70). Senza Google Libri, un anno sbagliato di un libro spesso non si può smentire: il rapporto dice allora che l'anno non è stato controllato. Il controllo è lento: circa 80 secondi per 16 voci, perché Crossref chiede di rallentare.
+
+**Non provato:** Firefox e Safari, un telefono vero, Google Libri, DataCite, OpenAlex e doi.org dal sito online.
 
 ## Prossimi passi
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.

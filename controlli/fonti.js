@@ -33,8 +33,13 @@ export function traduci(voci, esiti, totale, motore = globalThis.REV_CHECKER) {
   const limiti = ["«Trovata» vuol dire che l'opera esiste, non che dica ciò che il testo le attribuisce.", "Non confronta rivista, editore e città."];
   if (totale > voci.length) limiti.push(`Controllate le prime ${voci.length} voci su ${totale}.`);
   ignoti.forEach((x) => limiti.push(`Non sappiamo: «${x.voce.slice(0, 110)}${x.voce.length > 110 ? "…" : ""}». ${x.testo}`));
-  const parziali = esiti.filter((e) => e.state === "verde" && e.limits && e.limits.length).length;
-  if (parziali) limiti.push(`Per ${parziali} ${parziali === 1 ? "opera trovata" : "opere trovate"} i cataloghi non danno tutti i dati: anno, autori o pagine possono non essere stati controllati.`);
+  // Trovata, ma con un dato che nessun catalogo ha confermato: si dice quale, voce per voce.
+  const senzaRitiri = voci.filter((_, i) => (esiti[i].limits || []).some((l) => /ritirat/.test(l))).length;
+  voci.forEach((voce, i) => {
+    const quali = esiti[i].state === "verde" ? (esiti[i].limits || []).filter((l) => !/ritirat/.test(l)) : [];
+    if (quali.length) limiti.push(`Trovata, ma non abbiamo controllato ${quali.join("; ")}: «${voce.slice(0, 110)}${voce.length > 110 ? "…" : ""}».`);
+  });
+  if (senzaRitiri) limiti.push(`Per ${senzaRitiri} ${senzaRitiri === 1 ? "voce" : "voci"} non sappiamo se l'articolo è stato ritirato.`);
   const parti = [`${conta.verde} trovate`, `${conta.giallo} da controllare`, `${conta.rosso} non trovate`, `${conta.errore} che non sappiamo`];
   if (ritirate) parti.push(`${ritirate} ${ritirate === 1 ? "ritirata" : "ritirate"}`);
   return risultato({ id: "fonti", nome: "Fonti", versione: "REV", segnalazioni: s, limiti, stato: ignoti.length || totale > voci.length ? "a-meta" : "fatto", sintesi: `Su ${voci.length} ${voci.length === 1 ? "voce" : "voci"}: ${parti.join(", ")}.` });

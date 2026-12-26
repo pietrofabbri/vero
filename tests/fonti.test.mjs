@@ -20,6 +20,10 @@ test("catalogo muto: non lo sappiamo, controllo a metà", async () => {
   imposta({ ...vuoti, "api.crossref.org": rispondi({}, 500), "googleapis.com": rispondi({}, 500) });
   const r = await controlla(DOC); assert.equal(r.stato, "a-meta"); assert.deepEqual(r.segnalazioni, []); assert.ok(r.limiti.some((l) => l.startsWith("Non sappiamo")));
 });
+test("dato non confermato: dice quale e per quale voce", async () => {
+  imposta({ ...vuoti, "openlibrary.org": rispondi({ docs: [{ title: "Come si fa una tesi di laurea", author_name: ["Umberto Eco"], first_publish_year: 1989, publish_year: [1989], key: "/w" }] }) });
+  const r = await controlla(DOC); assert.deepEqual(r.segnalazioni, []); assert.ok(r.limiti.some((l) => /non abbiamo controllato l'anno 1977.*«Eco, U/.test(l)), r.limiti.join("|"));
+});
 test("senza bibliografia lo dice", async () => { const r = await controlla(creaDocumento("Solo testo.")); assert.equal(r.stato, "non-riuscito"); assert.deepEqual(verifica(r), []); });
 test("articolo ritirato: errore", () => { const r = traduci([VOCE], [{ state: "rosso", retracted: true, found: "Risulta ritirato." }], 1); assert.equal(r.segnalazioni[0].livello, "errore"); assert.match(r.sintesi, /0 non trovate.*1 ritirata/); });
 test("dall'HTML dei cataloghi escono solo testo e link http", () => {
