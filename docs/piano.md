@@ -31,6 +31,19 @@ Dopo la misura è stato corretto un difetto delle date nel confronto e tolta la 
 
 Dopo le ultime correzioni la quarta serie dà 27 su 29 e 25 su 29, con 0 e 3 testi puliti con falsi allarmi: è il risultato su testi già letti, non una previsione. Sui testi mai visti vale la riga della tabella.
 
+**Quinta e sesta serie: frasi riscritte da capo.** Due serie da 40 testi (20 puliti, 20 con errori) molto più riscritti dei precedenti, solo per il confronto. Misurate prima di leggerle.
+
+| Serie | Che cosa legge | Errori trovati | Testi puliti con falsi allarmi |
+|---|---|---|---|
+| quinta | online | 14 su 33 | 12 su 20 |
+| quinta | regole del ramo, prima delle correzioni | 15 su 33 | 12 su 20 |
+| sesta | online | 14 su 35 | 14 su 20 |
+| sesta | regole del ramo, dopo le correzioni sulla quinta | 16 su 35 | 9 su 20 |
+| sesta | regole più un modello piccolo nel browser (mDeBERTa, 340 MB) | 22 su 35 | 10 su 20 |
+| sesta | Claude Sonnet che legge le due versioni, senza regole | 35 su 35 | 0 su 20 |
+
+Dopo le ultime correzioni, sulla sesta serie già letta, le regole con il modello piccolo danno 22 su 35 e 5 su 20. Il 35 su 35 va preso con cautela: è una prova sola, e testi ed errori li ha scritti un altro Claude. La direzione però è chiara: le regole reggono su numeri, date, orari e nomi; per il senso serve un modello che legga.
+
 **Combinazioni.** `tests/combinazioni.test.mjs`: ogni abilità da sola, a gruppi di 2, 3, 4 e tutte insieme per la coerenza; di 2, 3 e tutte insieme per il confronto; e tutti i 256 modi di cambiare 8 dati dentro una frase sola. Ogni gruppo deve accendere le sue segnalazioni e nessun'altra.
 
 **Altri browser.** `tests/altri-browser.mjs`: controllo, confronto, rapporto e lettura di Word e PDF riescono in Firefox 162 e in WebKitGTK 2.52, lo stesso motore di Safari. Safari vero e un telefono vero restano da provare.
@@ -46,6 +59,7 @@ Dopo le ultime correzioni la quarta serie dà 27 su 29 e 25 su 29, con 0 e 3 tes
 **Non provato:** Safari vero, un telefono vero, Google Libri, DataCite, OpenAlex e doi.org dal sito online.
 
 ## Prossimi passi
+0. **Decidere chi legge il senso delle frasi:** il Claude della proprietaria (testo da copiare e risposta da riportare), un servizio a pagamento dentro Vero, o solo il modello piccolo sul computer. Il modello piccolo è pronto e provato in Chrome e Firefox, in WebKit non parte; non è nella repo.
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.
 2. **Meno falsi allarmi nel confronto** e quote e date di vita più solide; poi una misura su testi nuovi, mai visti (la metà B è già stata usata).
 3. **Molte più fonti dal sito online**, con Google Libri e Open Library che rispondono.

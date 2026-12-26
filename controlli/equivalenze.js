@@ -94,12 +94,39 @@ export function dataSparsa(data, testo) {
   return re(`${g} (?:al|e|e il|o|o il|,) ?\\d{1,2} ${mese}`).test(t) || (re(mese).test(t) && re(`${g} (?:dello stesso|del medesimo|di quel) mese`).test(t));
 }
 
+/** I numeri che fanno parte di una misura detta in un altro modo: «tre decenni» sono 30, «un anno e due mesi» 14, «otto su dieci» l'80. */
+export function conversioni(testo) {
+  const t = testo.replace(/’/g, "'"), n = (w) => (/^un[oa']?$/i.test(w) ? 1 : /^\d+$/.test(w) ? +w : inCifre(w)), out = [], W = "(\\d+|\\p{L}+'?)";
+  const metti = (parti, valori) => { for (const p of parti) if (p !== null) out.push({ parte: p, valori }); };
+  for (const m of t.matchAll(re(`${W} (decenni|secoli|dozzine|decine|lustri)`))) { const x = n(m[1]); if (x) metti([x], [x * { decenni: 10, secoli: 100, dozzine: 12, decine: 10, lustri: 5 }[m[2].toLowerCase()]]); }
+  for (const m of t.matchAll(re(`${W} settiman[ae]`))) { const x = n(m[1]); if (x) metti([x], x === 2 ? [14, 15] : [x * 7]); }
+  for (const m of t.matchAll(re("(quindici|15|quattordici|14) giorni"))) metti([n(m[1])], [14, 15]);
+  for (const m of t.matchAll(/(?<![\d.,])(\d{1,3}) ?(?:%|per ?cento)/g)) metti([+m[1]], [+m[1]]);
+  for (const m of t.matchAll(re(`${W} ann[oi] e (?:${W} mes[ei]|(mezzo))`))) { const a = n(m[1]), b = m[3] ? 6 : n(m[2]); if (a && b) metti([a, b], [a * 12 + b, `durata:${a * 12 + b}`]); }
+  for (const m of t.matchAll(re(`${W} mesi`))) { const x = n(m[1]); if (x > 12) metti([x], [`durata:${x}`]); }
+  for (const m of t.matchAll(re(`${W} (?:(?:casi|volte|persone|prove) )?su (\\d+|\\p{L}+)`))) { const a = n(m[1]), b = n(m[2]); if (a && b && a < b && b <= 20) metti([a, b], [Math.round(a / b * 100)]); }
+  for (const m of t.matchAll(re(`${W} (metr[oi]|grad[oi]) e (?:(mezzo)|${W})`))) { const a = n(m[1]), b = m[3] ? 50 : n(m[4]); if (a && b && b < 100 && (m[3] || /^metr/i.test(m[2]))) metti([a, b], [a + b / 100]); }
+  for (const m of t.matchAll(re("(mille|1\\.?000) grammi"))) metti([1000], ["un chilo"]);
+  if (re("un chilo(?:grammo)?").test(t)) metti([1], ["un chilo"]);
+  for (const m of t.matchAll(re("(tre|3) anni"))) metti([3], ["triennio"]); if (re("un triennio").test(t)) metti([null, 3], ["triennio"]);
+  if (re("un biennio").test(t)) metti([2], ["biennio"]); if (re("(?:due|2) anni").test(t)) metti([2], ["biennio"]);
+  return out;
+}
+
+const ORDINALI = ["", "prim", "second", "terz", "quart", "quint", "sest", "settim", "ottav", "non", "decim"];
 /** Toglie dai dati tolti, aggiunti e cambiati quelli che dall'altra parte ci sono in un'altra forma. */
 export function filtraDati(gruppi, originale, modificato, lingua) {
   if (lingua !== "it") return gruppi;
   const fO = altreForme(originale), fN = altreForme(modificato);
   const via = [], nuovi = [];
   for (const g of gruppi) { via.push(...g.via); nuovi.push(...g.nuovi); }
+  for (const [forme, testo] of [[fO, originale], [fN, modificato]]) { // «quarta pagina», «una novantina di», «all'una del pomeriggio»
+    const t = testo.replace(/’/g, "'"); ORDINALI.forEach((o, i) => { if (i && re(`(?:pagina|capitolo|piano|articolo|punto) ${o}[oa]|${o}[oa] (?:pagina|capitolo|piano|articolo|punto)`).test(t)) forme.add(i); });
+    for (const m of t.matchAll(re("una (\\p{L}+ant)ina"))) { const x = inCifre(m[1] + "a"); if (x) forme.add(x); }
+    if (re("all'una").test(t)) { forme.add("1:0"); if (re("all'una (?:del pomeriggio|e|di pomeriggio)").test(t)) forme.add("13:0"); }
+  }
+  const cO = conversioni(originale), cN = conversioni(modificato), nudi = (t) => [...conteggio(t).keys()];
+  const inMisura = (v, qui, la, testoLa) => { const altri = [...nudi(testoLa), ...(testoLa === modificato ? fN : fO), ...la.flatMap((c) => c.valori)]; return typeof v === "number" && qui.some((c) => c.parte === v && !la.some((d) => d.parte === v && d.valori.join() === c.valori.join()) && c.valori.some((x) => altri.includes(x))); };
   const vO = via.map((x) => valore(x, originale)), vN = nuovi.map((x) => valore(x, modificato));
   // Lo stesso valore c'è tante volte di qua quante di là, in cifre o in lettere: niente è cambiato.
   const nO = conteggio(originale), nN = conteggio(modificato), pari = (v) => typeof v === "number" && v > 2 && nO.get(v) > 0 && nO.get(v) === nN.get(v);
@@ -117,7 +144,7 @@ export function filtraDati(gruppi, originale, modificato, lingua) {
   // Il «20» di «dal 6 al 20 febbraio» o di «al 20 dello stesso mese» è il giorno di una data, non una quantità.
   const giorno = (x, qui, la) => /^\d{1,2}$/.test(x) && re(`${x} (?:(?:dello stesso|del medesimo|di quel) mese|(?:al|e|e il|o|o il) \\d{1,2} (?:${MESI}))`).test(qui.replace(/\s+/g, " ")) && re(`${x} (?:${MESI})|${x} (?:(?:dello stesso|del medesimo|di quel) mese|(?:al|e|e il|o|o il) \\d{1,2} (?:${MESI}))`).test(la.replace(/\s+/g, " "));
   gruppi = gruppi.map((g) => g.nome !== "Numero" ? g : { ...g, cambiati: g.cambiati.filter((x) => !(giorno(x.original, originale, modificato) && giorno(x.candidate, modificato, originale))), via: g.via.filter((x) => !giorno(x, originale, modificato)), nuovi: g.nuovi.filter((x) => !giorno(x, modificato, originale)) });
-  const spiegatoO = (x) => cE(valore(x, originale), fN, vN) || oraDetta(x, fO, vN) || unOrario(x, originale, fN), spiegatoN = (x) => cE(valore(x, modificato), fO, vO) || oraDetta(x, fN, vO) || unOrario(x, modificato, fO);
+  const spiegatoO = (x) => inMisura(valore(x, originale), cO, cN, modificato) || cE(valore(x, originale), fN, vN) || oraDetta(x, fO, vN) || unOrario(x, originale, fN), spiegatoN = (x) => inMisura(valore(x, modificato), cN, cO, originale) || cE(valore(x, modificato), fO, vO) || oraDetta(x, fN, vO) || unOrario(x, modificato, fO);
   gruppi = gruppi.map((g) => {
     if (g.nome === "Data") return { ...g, cambiati: g.cambiati.filter((x) => !(dataSparsa(x.original, modificato) && dataSparsa(x.candidate, originale))), via: g.via.filter((x) => !dataSparsa(x, modificato)), nuovi: g.nuovi.filter((x) => !dataSparsa(x, originale)) };
     if (g.nome === "Codice") return g;
@@ -128,11 +155,11 @@ export function filtraDati(gruppi, originale, modificato, lingua) {
   });
   return gruppi.map((g) => g.nome === "Data" || g.nome === "Codice" ? g : ({ ...g,
     cambiati: g.cambiati.filter((x) => { const a = valore(x.original, originale), b = valore(x.candidate, modificato); return !(a !== null && a === b && stessaMoneta(x.original, x.candidate)) && !(fN.has(a) && fO.has(b)); }),
-    via: g.via.filter((x) => !cE(valore(x, originale), fN, vN) && !oraDetta(x, fO, vN) && !quasiArticolo(x, originale) && !resto(x, originale) && !unOrario(x, originale, fN)),
-    nuovi: g.nuovi.filter((x) => !cE(valore(x, modificato), fO, vO) && !oraDetta(x, fN, vO) && !quasiArticolo(x, modificato) && !resto(x, modificato) && !unOrario(x, modificato, fO) && !/^due$/i.test(x)) }));
+    via: g.via.filter((x) => !inMisura(valore(x, originale), cO, cN, modificato) && !cE(valore(x, originale), fN, vN) && !oraDetta(x, fO, vN) && !quasiArticolo(x, originale) && !resto(x, originale) && !unOrario(x, originale, fN)),
+    nuovi: g.nuovi.filter((x) => !inMisura(valore(x, modificato), cN, cO, originale) && !cE(valore(x, modificato), fO, vO) && !oraDetta(x, fN, vO) && !quasiArticolo(x, modificato) && !resto(x, modificato) && !unOrario(x, modificato, fO) && !/^due$/i.test(x)) }));
 }
 
-const PRECISA = re("super\\p{L}+|eccede\\p{L}*|circa|quasi|oltre|almeno|compiut[oaie]|ancora|minim[oa]|massim[oa]|non meno|non più|più d\\p{L}+|meno d\\p{L}+|fino a[dl]?|entro|partire|intorno|attorno|all'incirca|approssimativ\\p{L}+|poco|appena|\\p{L}+ntina|\\p{L}*decina|dozzina|centinaio|migliaio|sopra|sotto|superior\\p{L}|inferior\\p{L}|abbondant\\p{L}|about|around|some|roughly|approximately|nearly|almost|over|under|least|most|than|up to|environ|près|quelque|autour|moins|plus|presque|jusqu|etwa|rund|ungefähr|mindestens|über|fast|knapp|unter|bis|höchstens|unos|unas|cerca|alrededor|menos|más|hasta|casi|aproximadamente|mais|até|quase|ongeveer|minstens|meer|bijna|ruim|minder|maximaal|minimaal", "iu");
+const PRECISA = re("super\\p{L}+|eccede\\p{L}*|circa|quasi|oltre|almeno|più o meno|compiut[oaie]|ancora|minim[oa]|massim[oa]|non meno|non più|più d\\p{L}+|meno d\\p{L}+|fino a[dl]?|entro|partire|intorno|attorno|all'incirca|approssimativ\\p{L}+|poco|appena|\\p{L}+ntina|\\p{L}*decina|dozzina|centinaio|migliaio|sopra|sotto|superior\\p{L}|inferior\\p{L}|abbondant\\p{L}|about|around|some|roughly|approximately|nearly|almost|over|under|least|most|than|up to|environ|près|quelque|autour|moins|plus|presque|jusqu|etwa|rund|ungefähr|mindestens|über|fast|knapp|unter|bis|höchstens|unos|unas|cerca|alrededor|menos|más|hasta|casi|aproximadamente|mais|até|quase|ongeveer|minstens|meer|bijna|ruim|minder|maximaal|minimaal", "iu");
 /** «circa 25 minuti» che diventa «25 minuti»: solo se vicino al numero non c'è nessun'altra precisazione. */
 export function precisazioniPerse(incerte, originale, modificato) {
   const intorno = (testo, dato) => { const n = /\d[\d.,:]*|\p{L}+/u.exec(dato); if (!n) return null; const t = testo.replace(/\s/g, " "), i = t.search(new RegExp(P + n[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + F, "u")); return i < 0 ? null : { attorno: t.slice(Math.max(0, i - 50), i).split(/\d[\d.,]*|[;:]/).at(-1) + " # " + t.slice(i + n[0].length, i + n[0].length + 28).split(/[.;:,]|\d/)[0], dove: estratto(t, i, i + n[0].length) }; };
@@ -202,19 +229,21 @@ export function verbiModali(originale, modificato, lingua, gia) {
   return out;
 }
 
-const VERBO = "p(?:uò|ossono|ossiamo|uoi|otr(?:à|anno))", DEVE = "d(?:eve|evono|ovr(?:à|anno))", E = "(?:è|sono|sarà|saranno|viene|vengono)";
+const VERBO = "p(?:uò|ossono|ossiamo|uoi|otr(?:à|anno)|otev(?:a|ano))", DEVE = "d(?:eve|evono|ovr(?:à|anno)|ovev(?:a|ano))", E = "(?:è|sono|sarà|saranno|era|erano|viene|vengono)";
 const DOVERI = [ // l'ordine conta: ciò che è riconosciuto si toglie, e non si legge due volte
   ["libero", `non ${E} (?:\\p{L}+ )?(?:necessari|obbligatori|richiest|indispensabil)\\p{L}|non (?:occorre|occorrono|serve|servono|bisogna per forza)|facoltativ\\p{L}|superflu\\p{L}|${VERBO} scegliere se|(?:è|sono|vivamente) (?:s?consigliat|raccomandat|suggerit)\\p{L}|a (?:propria )?(?:scelta|discrezione)`],
   ["vieta o libero", `non (?:si )?${DEVE}|non (?:va|vanno)`],
-  ["vieta", `non (?:\\p{L}{1,3} )?${VERBO}|non (?:\\p{L}{1,3} )?${E} (?:\\p{L}+ )?(?:permess|consentit|ammess|possibil|autorizzat)\\p{L}|non si (?:accett|ammett)\\p{L}+|vietat\\p{L}|proibit\\p{L}|divieto`],
+  ["vieta", `non (?:\\p{L}{1,3} )?${VERBO}|non (?:\\p{L}{1,3} )?${E} (?:\\p{L}+ )?(?:permess|consentit|ammess|possibil|autorizzat)\\p{L}|non si (?:accett|ammett)\\p{L}+|vietat\\p{L}|proibit\\p{L}|preclus\\p{L}|divieto`],
   ["obbliga", `${DEVE}|obbligatori\\p{L}|obbligo|d'obbligo|${E} tenut\\p{L} a\\p{L}*|occorre|occorrono|bisogna|${E} (?:necessari|indispensabil)\\p{L}|(?:va|vanno) \\p{L}+(?:at|ut|it|ss|rs|tt|st)[oaie]`],
   ["permette", `${VERBO}|(?:permess|consentit|ammess|benvenut|accessibil|autorizzat)\\p{L}|${E} possibile|h?a(?:nno)? (?:la possibilità|modo|facoltà|il diritto|diritto)|avr(?:à|anno) (?:la possibilità|modo|facoltà|il diritto|diritto)`],
 ].map(([k, x]) => [k.split(" o "), re(x)]);
+/** Vero se le due frasi parlano dello stesso dovere: «non era ammesso» e «era proibito». */
+export const stessoDovere = (a, b) => { const x = dovere(a), y = dovere(b); return !!x && !!y && x.chi.join() === y.chi.join() && conta(x.resto, NEGA) === conta(y.resto, NEGA); };
 const RISERVA = re("solo|soltanto|solamente|unicamente|esclusivamente|senza|purché|a condizione|a patto|salvo|tranne|eccetto|fuorché|se non|ad eccezione|a meno|prima d\\p{L}+|finché|fino a\\p{L}*|nessun\\p{L}*|né|impedi\\p{L}+|evita\\p{L}+|rifiut\\p{L}+|manca\\p{L}+|assen\\p{L}+");
 function dovere(f) {
   let t = f.replace(/’/g, "'").toLowerCase(), chi = null, quanti = 0;
   for (const [k, x] of DOVERI) if (new RegExp(x.source, x.flags).test(t)) { quanti++; chi = k; t = t.replace(x, " "); }
-  return quanti === 1 ? { chi, resto: insieme(t) } : null;
+  return quanti === 1 ? { chi, resto: t } : null;
 }
 const tronca = (s) => new Set([...s].filter((w) => w.length > 3).map((w) => w.slice(0, 5)));
 /** «è obbligatorio» che diventa «può», «è vietato» che diventa «è permesso», anche se il resto della frase è detto con altre parole. */
@@ -239,7 +268,7 @@ export function doveri(originale, modificato, lingua, gia) {
 /** Le altre lingue scrivono la stessa cosa in modi che il motore non pareggia: si riportano a una forma sola prima del confronto. */
 export function uniforma(testo, lingua) {
   let t = testo;
-  if (lingua === "it") t = t.replace(/(?<=(?:\s|\p{L}))([’'])(\d{2})(?![\d'’])/gu, (_, a, n) => `${a}${+n < 30 ? 20 : 19}${n}`); // «l'81» e «il 1981»
+  if (lingua === "it") t = t.replace(/(?<=(?:\s|\p{L}))([’'])(\d{2})(?![\d'’]|\s?(?:%|per ?cento))/gu, (_, a, n) => `${a}${+n < 30 ? 20 : 19}${n}`); // «l'81» e «il 1981»
   if (lingua === "fr") t = t.replace(/(?<![\d,.])(\d{1,3})((?:[ \u00a0\u202f]\d{3})+)(?!\d)/g, (_, a, b) => a + b.replace(/\D/g, "")).replace(/(?<!\d)(\d{1,3})((?:\.\d{3})+)(?![\d,])/g, (_, a, b) => a + b.replace(/\D/g, "")).replace(/(?<!\d)(\d{1,2}) ?h(?: ?(\d{2}))?(?![\p{L}\d])/gu, (_, h, m) => `${h}:${m || "00"}`);
   if (lingua === "de") {
     const M = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];

@@ -48,3 +48,29 @@ test("secondo giro alla cieca: frasi riscritte da capo", async () => {
   assert.deepEqual(await titoli("L'ultimo tratto non è difficile, ma dopo la pioggia diventa scivoloso.", "L'ultima parte, scivolosa dopo la pioggia, è difficile."), ["Negazione cambiata"]);
   assert.deepEqual(await titoli("Circa un terzo dei partecipanti ha smesso.", "Un terzo dei partecipanti ha smesso."), ["Precisazione cambiata: Circa un terzo → Un terzo"]);
 });
+test("terzo giro: misure dette in un altro modo", async () => {
+  for (const [a, b] of [
+    ["L'acqua è alta un metro e dieci.", "La profondità dell'acqua è di 1,10 metri."],
+    ["Il viaggio è durato due anni e mezzo.", "Il viaggio è durato trenta mesi."],
+    ["Il concerto comincia alle 20.45.", "Il concerto comincia alle nove meno un quarto di sera."],
+    ["Unite 150 grammi di farina.", "Unite un etto e mezzo di farina."],
+    ["Le prove sono riuscite in otto casi su dieci.", "Le prove sono riuscite nell'80 per cento dei casi."],
+    ["Il Comune lo concede per trent'anni.", "Il Comune lo concede per tre decenni."],
+    ["I viveri arrivano ogni quindici giorni.", "I viveri arrivano ogni due settimane."],
+    ["L'accordo è firmato il 1º febbraio.", "L'accordo è firmato il primo febbraio."],
+  ]) assert.deepEqual((await vai(a, b)).segnalazioni.map((s) => s.titolo), [], a);
+  for (const [a, b] of [
+    ["L'acqua è alta un metro e dieci.", "La profondità dell'acqua è di 1,20 metri."],
+    ["Il viaggio è durato due anni e mezzo.", "Il viaggio è durato ventotto mesi."],
+    ["Il concerto comincia alle 20.45.", "Il concerto comincia alle dieci meno un quarto di sera."],
+    ["Le prove sono riuscite in otto casi su dieci.", "Le prove sono riuscite nel 70 per cento dei casi."],
+    ["Il Comune lo concede per trent'anni.", "Il Comune lo concede per quattro decenni."],
+  ]) assert.ok((await vai(a, b)).segnalazioni.length, a);
+});
+test("obblighi e permessi detti con altre parole", async () => {
+  const quanti = async (a, b) => (await vai(a, b)).segnalazioni.length;
+  assert.ok(await quanti("La cuffia è obbligatoria per tutti i bambini.", "Tutti i bambini possono indossare la cuffia."));
+  assert.ok(await quanti("Il casco è obbligatorio per tutto il percorso.", "Per tutto il percorso è consigliato il casco."));
+  assert.equal(await quanti("Non è permesso tuffarsi dal lato corto.", "Dal lato corto è vietato tuffarsi."), 0);
+  assert.equal(await quanti("Non occorre concimare le piante adulte ogni anno.", "Concimare ogni anno le piante adulte è superfluo."), 0);
+});

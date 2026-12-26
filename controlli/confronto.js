@@ -4,7 +4,7 @@
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 import { estratto } from "../assets/documento.js";
-import { accoppia, doveri, filtraDati, frasiSpostate, frazioniPrecise, giaDetto, limiteUguale, monete, precisazioniPerse, predicatiNegati, somiglianza, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
+import { accoppia, doveri, filtraDati, frasiSpostate, frazioniPrecise, giaDetto, limiteUguale, monete, precisazioniPerse, predicatiNegati, somiglianza, stessoDovere, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
 import { citazioni, nomi as nomiDiversi, SENZA_NOMI } from "./nomi-citazioni.js";
 
 export const LINGUE = { it: "Italiano", en: "Inglese", fr: "Francese", de: "Tedesco", es: "Spagnolo", pt: "Portoghese", nl: "Olandese", pl: "Polacco", ru: "Russo", tr: "Turco", id: "Indonesiano" };
@@ -39,7 +39,7 @@ export function traduci(esito, originale, modificato, lingua) {
   }
   const ritoccate = citazioni(originale, modificato), precisate = c ? c.qualifier_changed : [];
   const nomi = { negation: "Negazione cambiata", modality: "Possibilità o obbligo cambiati", opposites: "Parola di senso contrario" }, cambi = esito.negazioni.changes || {};
-  for (const k of Object.keys(nomi)) (cambi[k] || []).filter((x) => !stessoSenso(k, x.original, x.candidate, lingua) && !giaDetto(k, x.original, x.candidate, lingua, precisate, ritoccate.length)).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: nomi[k], dove: x.candidate, prova: `Nell'originale: «${x.original}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })));
+  for (const k of Object.keys(nomi)) (cambi[k] || []).filter((x) => !stessoSenso(k, x.original, x.candidate, lingua) && !(lingua === "it" && k !== "opposites" && stessoDovere(x.original, x.candidate)) && !giaDetto(k, x.original, x.candidate, lingua, precisate, ritoccate.length)).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: nomi[k], dove: x.candidate, prova: `Nell'originale: «${x.original}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })));
 
   s.push(...monete(originale, modificato).filter((x) => !s.some((y) => y.titolo.startsWith("Numero diverso") && y.dove === x.dove)));
   s.push(...verbiModali(originale, modificato, lingua, s), ...nomiDiversi(originale, modificato, lingua), ...ritoccate);
