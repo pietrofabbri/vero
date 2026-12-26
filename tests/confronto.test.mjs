@@ -41,3 +41,10 @@ test("le equivalenze non coprono i cambiamenti veri", async () => {
   assert.deepEqual(await titoli("L'azienda può rinviare la consegna.", "L'azienda deve rinviare la consegna."), ["Possibilità o obbligo cambiati"]);
   assert.equal((await titoli("Costa 72 €.", "Costa 72 $.")).length, 1);
 });
+
+test("secondo giro alla cieca: frasi riscritte da capo", async () => {
+  for (const [a, b] of [["L'udienza, fissata per il 6 febbraio, è stata rinviata al 20 dello stesso mese.", "L'udienza è slittata dal 6 al 20 febbraio."], ["Si ottengono circa ventiquattro pezzi.", "Si ottengono circa due dozzine di pezzi."], ["Il cinema chiuse nell'inverno dell'81.", "Il cinema chiuse nell'inverno del 1981."],
+    ["Il primo raccolto arriva dopo due mesi.", "Per il primo raccolto passano due mesi."], ["Nessuno la salutò.", "Non la salutò nessuno."]]) assert.deepEqual(await titoli(a, b), [], b);
+  assert.deepEqual(await titoli("L'ultimo tratto non è difficile, ma dopo la pioggia diventa scivoloso.", "L'ultima parte, scivolosa dopo la pioggia, è difficile."), ["Negazione cambiata"]);
+  assert.deepEqual(await titoli("Circa un terzo dei partecipanti ha smesso.", "Un terzo dei partecipanti ha smesso."), ["Precisazione cambiata: Circa un terzo → Un terzo"]);
+});

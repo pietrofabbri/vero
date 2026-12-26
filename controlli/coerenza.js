@@ -143,13 +143,13 @@ export function eta(paragrafi) {
   if (nascite.size !== 1) return out;
   const nato = [...nascite][0], altri = /(?<!\p{L})(?:figli[oae]?|padre|madre|nipot[ei]|fratell[oi]|sorell[ae]|moglie|marito|allievi?|amic[oa])(?!\p{L})/iu;
   for (const p of paragrafi) {
-    for (const m of p.matchAll(new RegExp(`(?<!\\p{L})nel(?:l['’]\\p{L}+\\s+del)?\\s+${A}(?!\\d)([^.;!?]{0,70}?)(?<!\\p{L})(?:compiuti\\s+i|per\\s+i\\s+suoi|compì(?:\\s+i)?|all['’]età\\s+di|festeggi\\p{L}+\\s+i(?:\\s+suoi)?)\\s+(?:primi\\s+)?(\\d{1,3}|\\p{L}+)(?:['’]|\\s+)anni`, "giu"))) {
+    for (const m of p.matchAll(new RegExp(`(?<!\\p{L})nel(?:l['’]\\p{L}+\\s+del)?\\s+${A}(?!\\d)([^.;!?]{0,70}?)(?<!\\p{L})(?:compiuti\\s+i|per\\s+i\\s+suoi|compì(?:\\s+i)?|all['’]età\\s+di|festeggi\\p{L}+\\s+i(?:\\s+suoi)?|(?<=(?:spense|morì|morto|morta|scompar\\p{L}+)\\s+nel\\s+\\d{4},?\\s+)a)\\s+(?:primi\\s+)?(\\d{1,3}|\\p{L}+)(?:['’]|\\s+)anni`, "giu"))) {
       const anni = /\d/.test(m[3]) ? +m[3] : inCifre(m[3]) || inCifre(m[3] + "a") || inCifre(m[3] + "i"), vera = +m[1] - nato;
       if (!anni || altri.test(m[2]) || vera < 1 || Math.abs(vera - anni) <= 1) continue;
       out.push(segnalazione({ livello: "dubbio", titolo: `Date diverse per l'età: ${anni} anni nel ${m[1]}`, dove: estratto(p, m.index, m.index + m[0].length), prova: `Il testo dà la nascita nel ${nato}: nel ${m[1]} gli anni erano ${vera}.`, cosaFare: "Controlla l'anno di nascita, l'età e la data. Se si parla di un'altra persona, va bene così." }));
     }
     if (morti.length === 1) for (const m of p.matchAll(new RegExp(`(?<!\\p{L})(?:(?:all?a\\s+sua|la\\s+sua)\\s+(?:morte|scomparsa)|si\\s+spense|morì|scomparve)([^.;!?\\d]{0,40}?)(?:nel|del)\\s+${A}(?!\\d)`, "giu"))) {
-      if (+m[2] === morti[0] || altri.test(m[1])) continue;
+      if (+m[2] === morti[0] || altri.test(m[1]) || altri.test(p.slice(Math.max(0, m.index - 60), m.index))) continue;
       out.push(segnalazione({ livello: "dubbio", titolo: `Date diverse per la morte: ${m[2]} e ${morti[0]}`, dove: estratto(p, m.index, m.index + m[0].length), prova: `Altrove il testo dice ${morti[0]}.`, cosaFare: "Cerca la data giusta. Se si parla di un'altra persona, va bene così." }));
     }
   }
@@ -161,9 +161,16 @@ const PARTI = { terzo: 3, terzi: 3, quarto: 4, quarti: 4, quinto: 5, quinti: 5, 
 /** «48 (il 35%)», «36, circa una su cinque»: il totale è un altro numero scritto poco prima. Tace se un totale possibile torna. */
 export function quote(paragrafi) {
   const out = [], u = Object.keys(PAROLE).join("|");
-  const re = new RegExp(`(?<![\\d.,/-])(\\d{1,3}(?:\\.\\d{3})+|\\d+|(?<=\\s)(?:\\p{Ll}*mila|\\p{Ll}*cento|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)(?!\\p{L}))(?![\\d%]|[.,]\\d)([^.;!?\\d]{0,110}?)(?:\\((?:il\\s+|l['’]|circa\\s+(?:il\\s+)?)?|(?:(?:cioè|ossia|ovvero|vale a dire|in altre parole|pari a|copr(?:e|ono)|equival(?:e|gono) a|rappresenta(?:no)?|dunque|quindi|vale da sol[oaie]|valgono da sol[ei]|vale|valgono|costituisc(?:e|ono)|quindi che|dunque che|si tratta (?:del(?:l['’])?|di)|con un tasso di \\p{L}+ del(?:l['’])?|:)[\\s,]*){1,2}(?:il\\s+|l['’]|al\\s+|all['’])?|,\\s+)((?:circa|quasi|oltre|poco più di|poco meno di)\\s+(?:il\\s+)?)?(?:(\\d{1,2}(?:,\\d+)?)\\s?(?:%|per cento)|(${u})\\s+(terz[oi]|quart[oi]|quint[oi]|decim[oi])|(un[oa])\\s+su\\s+(${u})|(la metà|metà))(?!\\p{L})([^.;!?]{0,40})`, "giu");
+  const re = new RegExp(`(?<![\\d.,/-])(\\d{1,3}(?:\\.\\d{3})+|\\d+|(?<=\\s)(?:\\p{Ll}*mila|\\p{Ll}*cento|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)(?!\\p{L}))(?![\\d%]|[.,]\\d)([^.;!?\\d]{0,110}?)(?:\\((?:il\\s+|l['’]|circa\\s+(?:il\\s+)?)?|(?:(?:cioè|ossia|ovvero|vale a dire|in altre parole|pari a|copr(?:e|ono)|equival(?:e|gono) a|rappresenta(?:no)?|(?:dunque|quindi)(?:\\s+(?!che)\\p{L}+){0,2}|vale da sol[oaie]|valgono da sol[ei]|vale|valgono|costituisc(?:e|ono)|quindi che|dunque che|si tratta (?:del(?:l['’])?|di)|con un tasso di \\p{L}+ del(?:l['’])?|:)[\\s,]*){1,2}(?:il\\s+|l['’]|al\\s+|all['’])?|,\\s+)((?:circa|quasi|oltre|poco più di|poco meno di)\\s+(?:il\\s+)?)?(?:(\\d{1,2}(?:,\\d+)?)\\s?(?:%|per cento)|(${u})\\s+(terz[oi]|quart[oi]|quint[oi]|decim[oi])|(un[oa])\\s+su\\s+(${u})|(la metà|metà))(?!\\p{L})([^.;!?]{0,40})`, "giu");
   const variazioni = new RegExp(`(?<!\\p{L})(?:(circa|quasi|oltre|poco più di|poco meno di)\\s+)?(?:(?:il|del|l['’]|dell['’])\\s*)?(?:(\\d{1,2}(?:,\\d+)?)\\s?(?:%|per cento)|(${u})\\s+(terz[oi]|quart[oi]|quint[oi]|decim[oi]))\\s+in\\s+(meno|più)(?!\\p{L})`, "giu");
   // «400 euro… adesso 340: un quinto in meno». Solo se poco prima ci sono due quantità e basta.
+  // «5.000 tonnellate contro le 4.000 di prima: l'aumento, pari al 20 per cento»
+  const contro = /(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)(?!\d|[.,]\d)[^.;!?\d]{0,60}?(?<!\p{L})contro\s+(?:i|gli|le|la)?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?!\d|[.,]\d)([^.;!?\d]{0,90}?(?:aument|crescit|cal[oi]|diminuzion|flession|riduzion|increment)[^.;!?\d]{0,40}?)(\d{1,3}(?:,\d+)?)\s?(?:%|per cento)/giu;
+  for (const p of paragrafi) for (const m of p.matchAll(contro)) {
+    const ora = numero(m[1]), prima = numero(m[2]), detto = parseFloat(m[4].replace(",", ".")), vera = Math.abs(ora - prima) / prima * 100;
+    if (!prima || Math.abs(vera - detto) <= (/circa|quasi|oltre/i.test(m[3]) ? 5 : 1.01)) continue;
+    out.push(segnalazione({ livello: "dubbio", titolo: `Percentuale da ricontrollare: ${m[4]}%`, dove: estratto(p, m.index, m.index + m[0].length), prova: `Da ${m[2]} a ${m[1]} la differenza è il ${vera.toLocaleString("it-IT", { maximumFractionDigits: 1 })}%.`, cosaFare: "Controlla la percentuale e i due numeri." }));
+  }
   for (const p of paragrafi) for (const m of p.matchAll(variazioni)) {
     const prima = p.slice(0, m.index), punti = [...prima.matchAll(/[.!?](?=\s)/g)].map((x) => x.index), dietro = prima.slice((punti.at(-2) ?? -1) + 1);
     const n = [...dietro.matchAll(/(?<![\d.,/:-])(\d{1,3}(?:\.\d{3})+|\d+)(?![\d%/:]|[.,]\d|\s*(?:%|per cento))/g)].map((x) => x[1]).filter((x) => !/^(1[5-9]|20)\d{2}$/.test(x)).map(numero);
@@ -174,7 +181,7 @@ export function quote(paragrafi) {
   }
   for (const p of paragrafi) for (const m of p.matchAll(re)) {
     const parte = /\d/.test(m[1]) ? numero(m[1]) : inCifre(m[1]), detto = m[4] ? parseFloat(m[4].replace(",", ".")) : m[5] ? PAROLE[m[5].toLowerCase()] / PARTI[m[6].toLowerCase()] * 100 : m[7] ? 100 / PAROLE[m[8].toLowerCase()] : 50;
-    if (/^\s*(?:in più|in meno|rispetto|di\s(?!quell)|d['’]|al |all['’]|l['’]anno|annu|o\s|e\s+(?:il|l['’])\s*\d|ore?\b)/i.test(m[10]) || /(?:aument|cal[oaò]|cresc|cresci|diminu|flession|sconto|riduzion|ridott|rialz|rispetto|contro|iva|tass[oi]|interess)/i.test(m[2] + m[10])) continue;
+    if (/^\s*(?:in più|in meno|rispetto|di\s(?!quell)|d['’]|al |all['’]|l['’]anno|annu|o\s|e\s+(?:il|l['’])\s*\d|ore?\b)/i.test(m[10]) || /(?:aument|cal[oaò]|cresc|cresci|diminu|flession|sconto|riduzion|ridott|rialz|rispetto|contro|iva|tass[oi]|interess)/i.test(m[10]) || /(?:aument|cal|cresc|diminu|flession|riduzion|rialz)\p{L}*\s+(?:è|di|del|pari|del\s+\p{L}+)[\s,:]*$|sconto|(?<!\p{L})iva(?!\p{L})|interess/iu.test(m[2])) continue;
     const di = /^\s*(?:di|del|dello|della|dei|degli|delle|dell['’])\s*(\p{L}+)/iu.exec(m[10]), prima = p.slice(Math.max(0, m.index - 260), m.index);
     if (di && !/^(?:total|campion|present|cas[io]|intervistat|partecipant|rispondent|iscritt|votant|quell|pubblic|condomin|spettator|utent|client|lettor|soci|elettor|student|popolazion)/i.test(di[1]) && !/^\s*\S+\s+\p{L}+\s+(?:esaminat|pervenut|ricevut|controllat|censit|analizzat|considerat)/iu.test(m[10]) && !prima.toLowerCase().includes(di[1].toLowerCase().slice(0, -1))) continue;
     if (!di && !/^\s*(?:$|[,):])/.test(m[10]) && !m[7]) continue;
@@ -186,6 +193,8 @@ export function quote(paragrafi) {
     const tolleranza = m[3] ? 6 : m[4] ? 1.01 : 2.5, somme = [...vicini.map((v) => v + parte), vicini.reduce((a, b) => a + b, parte)];
     const dista = (t) => Math.abs(parte / t * 100 - detto);
     if (totali.some((t) => dista(t) <= tolleranza) || somme.some((t) => dista(t) <= 1.01)) continue;
+    // «6 euro, 3 per i ragazzi: la metà»: per tacere basta un numero qualsiasi, prezzi compresi
+    if ([...prima.replace(/(?<!\p{L})contro\s+(?:(?:i|gli|le|la)\s+)?[\d.]+/giu, " ").matchAll(/(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)(?!\d|[.,]\d)/g)].some((x) => dista(numero(x[1])) <= tolleranza)) continue;
     const tutto = totali.at(-1), come = p.slice(m.index, m.index + m[0].length - m[10].length);
     out.push(segnalazione({ livello: "dubbio", titolo: `Percentuale da ricontrollare: ${come.replace(/\s+/g, " ").slice(-60).trim()}`, dove: estratto(p, m.index, m.index + come.length),
       prova: `Se il totale è ${tutto.toLocaleString("it-IT")}, ${m[1]} fa ${(parte / tutto * 100).toLocaleString("it-IT", { maximumFractionDigits: 1 })}%. Nessun numero vicino dà la quota scritta.`, cosaFare: "Controlla la quota e il totale a cui si riferisce." }));
@@ -216,8 +225,8 @@ export function nomi(paragrafi) {
   // Due nomi a una lettera di distanza hanno in comune almeno una forma con una lettera in meno: così anche un libro intero resta veloce.
   const accorciate = (w) => { const x = senzaAccenti(w), v = new Set([x]); for (let i = 1; i < x.length; i++) v.add(x.slice(0, i) + x.slice(i + 1)); return v; };
   const comuni = new Map();
-  for (const x of propri) if (x[1].dentro && (x[1].volte >= 3 || x[0].length >= 6)) for (const k of accorciate(x[0])) { if (!comuni.has(k)) comuni.set(k, []); comuni.get(k).push(x); }
-  const vicini = (w) => new Set([...accorciate(w)].flatMap((k) => comuni.get(k) || []));
+  for (const x of propri) if (x[1].dentro && (x[1].volte >= 3 || (x[0].length >= 6 && propri.length < 15000))) for (const k of accorciate(x[0])) { if (!comuni.has(k)) comuni.set(k, []); comuni.get(k).push(x); }
+  const vicini = (w) => new Set([...accorciate(w)].flatMap((k) => { const v = comuni.get(k) || []; return v.length > 40 ? [] : v; })); // decine di parole quasi uguali: sigle, non nomi
   const doppia = (a, b) => a.replace(/(.)\1/g, "$1") === b.replace(/(.)\1/g, "$1");
   for (const [raro, r] of propri) {
     if (r.volte > 2) continue;
@@ -240,10 +249,13 @@ export function nomi(paragrafi) {
 
 export function forma(paragrafi) {
   const out = [], doppie = /(?<![\p{L}'’])(che|sa|ha|come|fino|dopo|sotto|sopra|verso|senza|anche|quando|dove|mentre|perché|questo|questa|questi|queste|quello|quella|hanno|erano|stato|stata|dello|dagli|dalle|agli|negli|ai|alle|degli|sulla|sulle|nelle|nei|il|lo|la|gli|le|un|uno|una|di|del|della|dei|delle|in|nel|nella|per|con|sul|da|dal|dalla|al|alla|è|e|non|sono)\s+\1(?![\p{L}'’]|(?<=che)\s+(?:ne|si|se)\s|(?<=ha)\s*[,.!»”"])/giu;
+  // «la torta torta», «con spese spese»: un nome ripetuto dopo un articolo o una preposizione. «Piove forte forte» e «è molle molle» vanno lasciati stare.
+  const qualunque = /(?<=(?<![\p{L}'’])(?:[Ii]l|[Ll]o|[Ll]a|[Ii]|[Gg]li|[Ll]e|[Uu]n|[Uu]no|[Uu]na|di|del|dello|della|dei|degli|delle|con|nel|nella|nei|nelle|dal|dalla|al|alla|ai|alle|sul|sulla|per)\s)(\p{Ll}{4,})\s+\1(?![\p{L}'’-])/gu, VOLUTE = /^(?:piano|poco|tutt[oaie]|passo|giorno|mano|terra|solo|sola|soli|sole|casa|quasi|bel|primo|prima|primi|prime)$/;
+  const gia = (r, testo) => new RegExp(r.source, "iu").test(testo);
   // Una citazione lunga può proseguire nei paragrafi dopo: allora la chiusura non manca.
   const prosegue = (i, apre, chiude) => paragrafi.slice(i + 1, i + 6).some((q) => q.startsWith(apre) || q.split(chiude).length > q.split(apre).length);
   for (const [np, p] of paragrafi.entries()) {
-    for (const m of p.matchAll(doppie)) out.push(segnalazione({ livello: "suggerimento", titolo: `Parola ripetuta: ${m[0]}`, dove: estratto(p, m.index, m.index + m[0].length),
+    for (const m of [...p.matchAll(doppie)].filter((x) => !(/^è$/i.test(x[1]) && /che\s+$/i.test(p.slice(0, x.index)))).concat([...p.matchAll(qualunque)].filter((x) => !VOLUTE.test(x[1]) && !gia(doppie, x[0])))) out.push(segnalazione({ livello: "suggerimento", titolo: `Parola ripetuta: ${m[0]}`, dove: estratto(p, m.index, m.index + m[0].length),
       prova: `«${m[1]}» è scritto due volte di seguito.`, cosaFare: "Togline una, se non è voluta." }));
     const dritte = [...p.matchAll(/(?<!\d)"/g)]; // dopo una cifra possono essere pollici o secondi
     if (dritte.length % 2 && !paragrafi.slice(np + 1, np + 6).some((q) => q.includes('"')) && !paragrafi.slice(Math.max(0, np - 5), np).some((q) => (q.match(/"/g) || []).length % 2) && !/\d"/.test(p))

@@ -32,7 +32,7 @@ function propri(testo, tedesco) {
   return out;
 }
 
-const inizioFrase = (w) => /^(?:della|dalla|nella|alla|sulla|dello|degli|delle|come|dove|anche|with|from|dans|avec|pour|quando|mentre|secondo|dopo|prima|oggi|ieri|domani|così|allora|però|perché|poiché|siccome|appena|intanto|infine|ferragosto|natale|pasqua|capodanno|epifania)$/i.test(w);
+const inizioFrase = (w) => /^(?:della|dalla|nella|alla|sulla|dello|degli|delle|come|dove|anche|with|from|dans|avec|pour|quando|mentre|secondo|dopo|prima|oggi|ieri|domani|così|allora|però|perché|poiché|siccome|appena|intanto|infine|paes[ei]|stat[oi]|comun[ei]|region[ei]|provinci[ae]|ferragosto|natale|pasqua|capodanno|epifania)$/i.test(w);
 
 export function nomi(originale, modificato, lingua = "it") {
   if (SENZA_NOMI.includes(lingua)) return [];

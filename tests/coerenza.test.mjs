@@ -77,3 +77,18 @@ test("altri casi trovati alla cieca", () => {
   tace(C.intervalli, "Archivio di Stato, buste 1204-1198.");
   assert.equal(C.nomi(["L'ingegner Santacroce illustra i preventivi. Poi Santacroce risponde. L'ingegner Santacrocce saluta."]).length, 1);
 });
+
+test("quote, età e parole ripetute: secondo giro alla cieca", () => {
+  assert.equal(C.quote(["Il raccolto è stato di 5.000 quintali, contro i 4.000 dell'anno prima: l'aumento, pari al 20 per cento, sorprende."]).length, 1);
+  assert.equal(C.quote(["Prima si spendevano 400 euro al mese. Adesso siamo a 320: la metà in meno."]).length, 0, "«la metà in meno» non è una forma che leggiamo");
+  assert.equal(C.quote(["Sono partiti 500 questionari. Ne sono rientrati 350: ha dunque risposto il 65% del campione."]).length, 1);
+  tace(C.quote, "Il raccolto è stato di 5.000 quintali, contro i 4.000 dell'anno prima: l'aumento, pari al 25 per cento, sorprende.", "La torre costa 6 euro, 3 per i ragazzi: la metà.", "Sono partiti 500 questionari. Ne sono rientrati 350: ha dunque risposto il 70% del campione.");
+  assert.equal(C.eta(["Era nato nel 1937 a Cento. Nel 1967, appena compiuti i vent'anni, vinse il concorso."]).length, 1);
+  tace(C.eta, "Era nato nel 1937 a Cento. Nel 1957, appena compiuti i vent'anni, vinse il concorso.", "Era nato nel 1937 a Cento. Nel 1967 la figlia, appena compiuti i vent'anni, partì.", "Il conte Ugo I (1268-1331) e poi il nipote Ugo II, che vi morì nel 1374.");
+  assert.equal(C.forma(["La torta torta si siede."]).length, 1);
+  tace(C.forma, "Camminava piano piano lungo i muri.", "Ciò che è è, disse il giudice.");
+});
+test("molti nomi diversi: resta veloce", () => {
+  const lettere = "abcdefghilmnoprstuvz", nome = (i) => "M" + [0, 1, 2, 3, 4, 5].map((k) => lettere[(i * 7 + k * k * 3 + Math.floor(i / 20 ** (k % 4))) % 20]).join("");
+  const t = Date.now(); C.nomi([Array.from({ length: 20000 }, (_, i) => "vide " + nome(i)).join(" ")]); assert.ok(Date.now() - t < 5000);
+});

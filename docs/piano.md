@@ -20,16 +20,35 @@ Pagina unica, lettura di Word, PDF e testo, tre controlli, rapporto da firmare e
 
 Dopo la misura è stato corretto un difetto delle date nel confronto e tolta la regola su «non solo»; la B non è stata rifatta. Sulla A, usata per correggere: 41 su 45 e 42 su 43, nessun testo pulito con falsi allarmi. La distanza tra A e B dice che le regole nuove sono ancora troppo legate agli esempi visti.
 
-**Punti deboli noti:** quote a parole (1 su 8 sulla B), date di vita dette in due modi (0 su 4), falsi allarmi del confronto quando il testo è molto riscritto, «72 euro» che diventa «72 dollari» (a parole il motore non lo vede), un cognome segnalato come mancante in bibliografia in un testo vero, da capire.
+**Altre due misure su testi mai visti (26 dicembre).** Due serie nuove da 48 testi, scritte da istanze di Claude che non hanno visto le regole. Ogni serie è stata misurata prima di leggerla, poi usata per correggere.
+
+| Serie | Controllo | Errori trovati: online | ramo | Testi puliti con falsi allarmi: online | ramo |
+|---|---|---|---|---|---|
+| terza | Coerenza | 17 su 28 | 17 su 28 | 0 su 10 | 0 su 10 |
+| terza | Confronto | 14 su 26 | 23 su 26 | 9 su 10 | 9 su 10 |
+| quarta | Coerenza | 17 su 29 | 21 su 29 | 2 su 10 | 2 su 10 |
+| quarta | Confronto | 17 su 29 | 23 su 29 | 8 su 10 | 6 su 10 |
+
+Dopo le ultime correzioni la quarta serie dà 27 su 29 e 25 su 29, con 0 e 3 testi puliti con falsi allarmi: è il risultato su testi già letti, non una previsione. Sui testi mai visti vale la riga della tabella.
+
+**Combinazioni.** `tests/combinazioni.test.mjs`: ogni abilità da sola, a gruppi di 2, 3, 4 e tutte insieme per la coerenza; di 2, 3 e tutte insieme per il confronto; e tutti i 256 modi di cambiare 8 dati dentro una frase sola. Ogni gruppo deve accendere le sue segnalazioni e nessun'altra.
+
+**Altri browser.** `tests/altri-browser.mjs`: controllo, confronto, rapporto e lettura di Word e PDF riescono in Firefox 162 e in WebKitGTK 2.52, lo stesso motore di Safari. Safari vero e un telefono vero restano da provare.
+
+**File.** Corretti in REV: testo perso dopo un riquadro, riquadri e spostamenti doppi, trattino unificatore («1939-1945» letto «19391945»), caratteri scritti a numero, file di Word online, testi vecchi non UTF-8, a capo del vecchio Mac, parole spezzate e numeri di pagina nei PDF.
+
+**Cataloghi.** 26 voci con Crossref; Open Library in quel momento non rispondeva e Google Libri dal cloud non si raggiunge. Nessuna voce giusta è uscita «non trovata»: 17 sono rimaste «non sappiamo». La prova dei libri va rifatta dal sito.
+
+**Punti deboli noti:** quote e percentuali dette in modi liberi; età ed eventi detti in prima persona; negazioni e obblighi quando la frase è riscritta da capo («non va preso con» che diventa «è consentita»). Con le regole si migliora poco alla volta: per capire il senso di una frase riscritta serve un modello di IA, e quindi una decisione su costo e consenso.
 
 **Cataloghi veri (26 dicembre),** solo Crossref e Open Library, dal terminale. Nessuna delle 3 opere inventate risulta trovata. Trovato e corretto in REV un difetto: tre libri giusti erano confrontati con una loro recensione (R-70). Senza Google Libri, un anno sbagliato di un libro spesso non si può smentire: il rapporto dice allora che l'anno non è stato controllato. Il controllo è lento: circa 80 secondi per 16 voci, perché Crossref chiede di rallentare.
 
-**Non provato:** Firefox e Safari, un telefono vero, Google Libri, DataCite, OpenAlex e doi.org dal sito online.
+**Non provato:** Safari vero, un telefono vero, Google Libri, DataCite, OpenAlex e doi.org dal sito online.
 
 ## Prossimi passi
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.
 2. **Meno falsi allarmi nel confronto** e quote e date di vita più solide; poi una misura su testi nuovi, mai visti (la metà B è già stata usata).
-3. **Firefox, WebKit, file Word e PDF di ogni tipo, molte più fonti** sui cataloghi veri.
+3. **Molte più fonti dal sito online**, con Google Libri e Open Library che rispondono.
 4. **Frasi senza prova:** elenco delle affermazioni da verificare senza fonte. Prima va chiusa la regola D-04.
 5. **Qualità della scrittura:** frasi lunghe, ripetizioni, formule vuote; per la grammatica valutare LanguageTool.
 6. **La fonte lo dice davvero?** Richiede un servizio di IA: prima la decisione su costo e consenso.
