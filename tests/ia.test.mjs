@@ -12,7 +12,7 @@ test("i pezzi non spezzano le frasi, non perdono parole e tengono gli a capo", (
 test("quali pezzi si indicano", () => {
   assert.deepEqual(tratti([-2, 0.1, -2], [-1, -1]), []); assert.deepEqual(tratti([-2, 0.5, -2], [-1, -1]), [[1, 1]]);
   assert.deepEqual(tratti([-2, 0, -0.5, -2], [-1, 0.3, -1]), [[1, 2]]); assert.deepEqual(tratti([-2, 0, -1.5], [-1, 0.3]), [[1, 1]]);
-  assert.deepEqual(tratti([0.3], []), [[0, 0]]); assert.deepEqual(tratti([], []), []);
+  assert.deepEqual(tratti([0.3], []), [[0, 0]]); assert.deepEqual(tratti([0.25], []), []); assert.deepEqual(tratti([], []), []);
 });
 test("indica il punto, rispetta il contratto e resta un dubbio", async () => {
   const r = await controlla(doc(frase(120, "casa"), frase(120, "robot"), frase(120, "mare")), async (t) => (/^robot/.test(t) ? 1.5 : -2));

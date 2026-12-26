@@ -1,6 +1,6 @@
 # Vero
 
-Un solo strumento per controllare un testo prima di pubblicarlo: trova le contraddizioni, le fonti da verificare e i dati cambiati tra due versioni. Ogni segnalazione porta la sua prova, e decide una persona.
+Un solo strumento per controllare un testo prima di pubblicarlo: indica i passaggi che sembrano scritti da un'IA, le contraddizioni, le fonti da verificare e i dati cambiati tra due versioni. Ogni segnalazione porta la sua prova, e decide una persona.
 
 **Stato:** prova sperimentale, non ancora un servizio. Il nome è provvisorio.
 
@@ -29,6 +29,7 @@ npm run test:browser # prova la pagina in Chrome (serve playwright-core)
 - `index.html`, `assets/`: la pagina, il documento, il rapporto
 - `controlli/`: un file per ogni controllo
 - `motori/`: copie identiche di REV, Text Integrity e Pyodide; **non si modificano qui**
+- [docs/rilevatore.md](docs/rilevatore.md): che cosa vede il rilevatore di testi scritti da IA, con le misure
 - [docs/contratto.md](docs/contratto.md): come si aggiunge un controllo
 - [docs/decisioni.md](docs/decisioni.md): scelte fatte e scelte aperte
 - [docs/piano.md](docs/piano.md): i prossimi passi

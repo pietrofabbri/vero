@@ -5,7 +5,7 @@
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 
-export const MISURE = { pezzo: 100, minimo: 80, soglia: 0.2, resto: -0.8, massimo: 400 };
+export const MISURE = { pezzo: 100, minimo: 80, soglia: 0.3, forte: 0.6, resto: -0.8, massimo: 400 };
 const parole = (t) => (t.match(/\S+/g) || []).length;
 
 /**
@@ -48,8 +48,8 @@ export async function controlla(doc, vota, avanza = () => {}) {
   const trovati = tratti(soli, coppie), segnati = trovati.reduce((n, [a, b]) => n + parole(testo(a, b)), 0), totale = pezzi.reduce((n, p) => n + parole(p.testo), 0);
   const s = trovati.map(([a, b]) => {
     const t = testo(a, b), w = t.split(/\s+/), forza = Math.max(...soli.slice(a, b + 1), ...coppie.slice(a, b));
-    return segnalazione({ livello: "dubbio", titolo: "Sembra scritto da un'IA", dove: w.length > 70 ? `${w.slice(0, 40).join(" ")} […] ${w.slice(-20).join(" ")}` : t,
-      prova: `${w.length} parole con un andamento tipico delle IA. ${forza >= 1 ? "Segnale forte." : "Segnale medio."}`, cosaFare: "Rileggi il passaggio e chiedi a chi l'ha scritto come ci ha lavorato: bozze, appunti, fonti." });
+    return segnalazione({ livello: "dubbio", titolo: forza >= MISURE.forte ? "Sembra scritto da un'IA" : "Forse scritto da un'IA", dove: w.length > 70 ? `${w.slice(0, 40).join(" ")} […] ${w.slice(-20).join(" ")}` : t,
+      prova: `${w.length} parole con un andamento tipico delle IA. ${forza >= MISURE.forte ? "Segnale forte: in prova l'hanno ricevuto anche 1 o 2 testi umani su 100." : "Segnale debole: in prova l'hanno ricevuto anche 3 o 4 testi umani su 100."}`, cosaFare: "Rileggi il passaggio e chiedi a chi l'ha scritto come ci ha lavorato: bozze, appunti, fonti." });
   });
   const limiti = tutti.length > pezzi.length ? [`Letti i primi ${pezzi.length} pezzi su ${tutti.length}.`, ...LIMITI] : LIMITI;
   return risultato({ ...base, stato: tutti.length > pezzi.length ? "a-meta" : "fatto", segnalazioni: s, limiti, sintesi: s.length ? `Circa il ${Math.max(1, Math.round((segnati / totale) * 100))}% del testo somiglia a quello scritto da un'IA.` : "Nessun passaggio somiglia abbastanza a un testo scritto da un'IA." });
