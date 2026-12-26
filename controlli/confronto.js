@@ -45,11 +45,12 @@ export function traduci(esito, originale, modificato) {
     sintesi: s.length ? `${s.length} ${s.length === 1 ? "cambiamento" : "cambiamenti"} da guardare.` : "Nessun cambiamento tra quelli che sappiamo cercare." });
 }
 
-let lavoro = null;
+let lavoro = null, chiudi = () => {};
+export const ferma = () => chiudi("interrotto");
 function nelLavoro(messaggio) {
   return new Promise((ok, no) => {
     lavoro ||= new Worker(new URL("./confronto-lavoro.js", import.meta.url), { type: "module" });
-    const chiudi = (perche) => { clearTimeout(t); lavoro.terminate(); lavoro = null; no(new Error(perche)); };
+    chiudi = (perche) => { if (!lavoro) return; clearTimeout(t); lavoro.terminate(); lavoro = null; no(new Error(perche)); };
     const t = setTimeout(() => chiudi("ci mette troppo"), FERMO);
     lavoro.onmessage = ({ data }) => { if (data.errore) return chiudi(data.errore); clearTimeout(t); ok(data.esito); };
     lavoro.onerror = (e) => chiudi(e.message || "non parte");

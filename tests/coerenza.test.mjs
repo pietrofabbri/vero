@@ -2,7 +2,7 @@ import "./motori.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as C from "../controlli/coerenza.js";
-import { creaDocumento } from "../assets/documento.js";
+import { creaDocumento, stessoTesto } from "../assets/documento.js";
 import { verifica } from "../assets/contratto.js";
 
 const titoli = (s) => s.map((x) => x.titolo);
@@ -19,11 +19,13 @@ test("percentuali", () => {
   assert.match(C.percentuali(["Hanno risposto 15 su 60 (30%)."])[0].prova, /25%/);
   assert.equal(C.percentuali(["15 studenti su 60, pari al 30%"]).length, 1);
   assert.equal(C.percentuali(["1.200 su 4.800, cioè il 20 per cento"]).length, 1);
-  tace(C.percentuali, "15 su 60 (25%)", "2 su 3 (66%)", "2 su 3 (67%)", "2 su 3 (66,7%)", "1 su 3, pari al 33,3%", "11 su 11 (95% CI)", "15 su 60, il 10% in più", "da 5 su 10 a 6 su 10 (20% in più)");
+  for (const t of ["30 su 40 (pari al 70%)", "45 dei 90 partecipanti (60%)", "il 30% (12 su 48)", "Su 200 intervistati, 50 (30%) dicono sì", "2 su 3 (circa il 80%)"]) assert.equal(C.percentuali([t]).length, 1, t);
+  tace(C.percentuali, "45 dei 90 partecipanti (50%)", "il 25% (12 su 48)", "Su 200 intervistati, 50 (25%) dicono sì", "2 su 3 (circa il 70%)", "3 dei 10 (30% di sconto)", "0 su 0 (0%)", "15 su 60 (25%)", "2 su 3 (66%)", "2 su 3 (67%)", "2 su 3 (66,7%)", "1 su 3, pari al 33,3%", "11 su 11 (95% CI)", "15 su 60, il 10% in più", "da 5 su 10 a 6 su 10 (20% in più)");
 });
 test("anni in ordine inverso, ma non ISSN e pagine", () => {
   assert.equal(C.intervalli(["Durante il regno (1598-1547) si costruì."]).length, 1);
-  tace(C.intervalli, "Il regno (1547-1598).", "ISSN 1824-1576", "pp. 1230-1210", "Augusto e i Gracchi (1200-1100 a.C.)", "tel. 1999-1888", "cod. 1999-1888-22");
+  for (const t of ["tra il 1950 e il 1940", "dal 1999 al 1989", "nato a Ferrara nel 1950 e morto a Roma nel 1940"]) assert.equal(C.intervalli([t]).length, 1, t);
+  tace(C.intervalli, "tra il 1940 e il 1950", "dal 1200 al 1100 a.C.", "sceso dal 2000 al 1500 per mille".replace("1500 per mille", "1500 euro"), "nata nel 1920 e morta nel 1990", "Il regno (1547-1598).", "ISSN 1824-1576", "pp. 1230-1210", "Augusto e i Gracchi (1200-1100 a.C.)", "tel. 1999-1888", "cod. 1999-1888-22");
 });
 test("la stessa persona con date diverse", () => {
   assert.match(C.vite(["Alberto Moravia (1907-1990) scrisse.", "Alberto Moravia (1907-1991) morì."])[0].prova, /1907-1990/);
@@ -46,6 +48,10 @@ test("citazioni nel testo e bibliografia", () => {
   assert.equal(d.bibliografia.length, 2); assert.equal(d.corpo.length, 3);
   assert.deepEqual(titoli(C.citazioni(d.corpo, d.bibliografia)).sort(), ["Anno diverso in bibliografia: Eco 1978", "Manca in bibliografia: Rossi 2019"]);
 });
+test("riviste ed enti non sono autori", () => { const d = creaDocumento("Su Nature (2024) si legge. In Physical Review Letters (2026) pure. Secondo loro (NBER, 2026) no. Lo dice Mario Bianchi (2020)." + BIB); assert.deepEqual(titoli(C.citazioni(d.corpo, d.bibliografia)), ["Manca in bibliografia: Bianchi 2020"]); });
+test("dopo un titolo di Word la bibliografia è finita", () => { const t = "Testo." + BIB + "\nPostfazione\nQuesto paragrafo lungo non è una voce."; assert.equal(creaDocumento(t).bibliografia.length > 2, true); assert.equal(creaDocumento(t, [], ["Postfazione"]).bibliografia.length, 2); });
+test("le note seguono il file finché il testo è quello", () => { assert.ok(stessoTesto("a\nb\nc", "a\nb corretto\nc")); assert.ok(!stessoTesto("a\nb\nc", "x")); assert.ok(!stessoTesto("", "x")); });
+test("un libro intero e testi anomali in poco tempo", () => { for (const t of ["Abcdef Ghilmn ".repeat(4e4), "De Rossi e Bianchi ".repeat(3e4) + BIB, "(".repeat(2e5), "15 su ".repeat(5e4), "a".repeat(3e5), "nato a a a a ".repeat(3e4), Array.from({ length: 4e4 }, (_, i) => "di N" + [...String(i + 1e5)].map((c) => "abcdefghil"[c]).join("")).join(" ")]) { const a = Date.now(); C.controlla(creaDocumento(t)); assert.ok(Date.now() - a < 5000, t.slice(0, 20) + (Date.now() - a)); } });
 test("i dati della bibliografia non entrano nella coerenza del testo", () => {
   assert.deepEqual(C.controlla(creaDocumento("Testo semplice senza problemi." + BIB + "\nRossi, M. (2001). Il regno 1598-1547 visto da vicino. Roma: Carocci.")).segnalazioni, []);
 });

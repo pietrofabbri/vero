@@ -11,3 +11,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: npm install --no-save --no-package-lock playwright-core@1 axe-core@4
+      - run: npm run test:browser
+        env:
+          AXE: node_modules/axe-core/axe.min.js

@@ -52,21 +52,34 @@ export function intervalli(paragrafi) {
     out.push(segnalazione({ livello: "dubbio", titolo: `Anni in ordine inverso: ${m[0]}`, dove: estratto(p, m.index, m.index + m[0].length),
       prova: `${a} viene dopo ${b}.`, cosaFare: "Se sono anni, uno dei due è sbagliato o vanno scambiati." }));
   }
+  const parole = /(?<![\p{L}\p{N}])(?:(?:tra|fra)\s+il\s+(1\d{3}|20\d{2})\s+e\s+il|dal\s+(1\d{3}|20\d{2})\s+al)\s+(1\d{3}|20\d{2})(?![\d/-]|[.,]\d|\s*a\.\s?C|\s*(?:euro|€|%|m(?![\p{L}])|km|metri|persone|abitanti))/giu;
+  const vita = /(?<![\p{L}])nat[oa]\s+(?:\p{L}+\s+){0,4}nel\s+(1\d{3}|20\d{2})\s*,?\s+(?:e\s+)?(?:è\s+)?mort[oa]\s+(?:\p{L}+\s+){0,4}nel\s+(1\d{3}|20\d{2})(?!\d)/giu;
+  for (const p of paragrafi) for (const m of [...p.matchAll(parole), ...p.matchAll(vita)]) {
+    const anni = m.slice(1).filter(Boolean).map(Number);
+    if (anni[0] <= anni[1]) continue;
+    out.push(segnalazione({ livello: "dubbio", titolo: `Anni in ordine inverso: ${m[0]}`, dove: estratto(p, m.index, m.index + m[0].length), prova: `${anni[0]} viene dopo ${anni[1]}.`, cosaFare: "Uno dei due anni è sbagliato, oppure vanno scambiati." }));
+  }
   return out;
 }
 
 const numero = (s) => parseFloat(s.replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", "."));
 
 export function percentuali(paragrafi) {
-  const out = [], n = "(\\d{1,3}(?:\\.\\d{3})+|\\d+)";
-  const re = new RegExp(`(?<![\\d.,])${n}\\s+(?:[\\p{L}]+\\s+)?su\\s+${n}(?:\\s+\\p{L}+)?(?:\\s*\\(|,?\\s+(?:pari\\s+a(?:l|ll['’])\\s?|cioè\\s+(?:il\\s+|l['’])|ovvero\\s+(?:il\\s+|l['’])))(?:il\\s+|l['’])?(\\d{1,3}(?:[,.]\\d+)?)\\s?(?:%|per cento)(?!\\s*(?:CI|IC|in (?:più|meno)))`, "giu");
-  for (const p of paragrafi) for (const m of p.matchAll(re)) {
-    const parte = numero(m[1]), tutto = numero(m[2]), detto = parseFloat(m[3].replace(",", "."));
+  const out = [], n = "(\\d{1,3}(?:\\.\\d{3})+|\\d+)", pc = "(\\d{1,3}(?:[,.]\\d+)?)\\s?(?:%|per cento)", no = "(?!\\s*(?:CI|IC|di\\s|in (?:più|meno)))", inizio = "(?<![\\d.,/-])";
+  const lega = "(?:\\s*\\((?:pari\\s+a(?:l\\s+|ll['’])|cioè\\s+|ovvero\\s+|circa\\s+)?|,?\\s+(?:pari\\s+a(?:l\\s+|ll['’])|cioè\\s+|ovvero\\s+))(?:il\\s+|l['’])?";
+  const forme = [ // [regola, posizione di parte, tutto, percentuale]
+    [`${inizio}${n}\\s+(?:\\p{L}+\\s+)?su\\s+${n}(?:\\s+\\p{L}+)?${lega}${pc}${no}`, 1, 2, 3],
+    [`${inizio}${n}\\s+(?:de(?:i|gli|lle)|tra i|tra le|fra i|fra le)\\s+${n}(?:\\s+\\p{L}+)?${lega}${pc}${no}`, 1, 2, 3],
+    [`${inizio}${pc}(?:\\s+\\p{L}+)?\\s*\\(${n}\\s+su\\s+${n}\\)`, 2, 3, 1],
+    [`(?<![\\p{L}])su\\s+${n}\\s+\\p{L}+,\\s+${n}(?:\\s+\\p{L}+)?\\s*\\(${pc}\\)`, 2, 1, 3],
+  ];
+  for (const p of paragrafi) for (const [regola, iParte, iTutto, iDetto] of forme) for (const m of p.matchAll(new RegExp(regola, "giu"))) {
+    const parte = numero(m[iParte]), tutto = numero(m[iTutto]), detto = parseFloat(m[iDetto].replace(",", "."));
     if (!tutto || parte > tutto) continue;
-    const vero = parte / tutto * 100, decimali = (m[3].split(/[,.]/)[1] || "").length;
-    if (Math.abs(vero - detto) <= Math.max(10 ** -decimali, 0.05)) continue; // arrotondamento, anche per difetto
-    out.push(segnalazione({ livello: "errore", titolo: `Percentuale che non torna: ${m[3]}%`, dove: estratto(p, m.index, m.index + m[0].length),
-      prova: `${m[1]} su ${m[2]} fa ${vero.toLocaleString("it-IT", { maximumFractionDigits: Math.max(1, decimali) })}%.`, cosaFare: "Uno dei tre numeri è sbagliato: ricontrollali sulla fonte." }));
+    const vero = parte / tutto * 100, decimali = (m[iDetto].split(/[,.]/)[1] || "").length;
+    if (Math.abs(vero - detto) <= (/circa/i.test(m[0]) ? 5 : Math.max(10 ** -decimali, 0.05)) + 1e-9) continue; // arrotondamento, anche per difetto
+    out.push(segnalazione({ livello: "errore", titolo: `Percentuale che non torna: ${m[iDetto]}%`, dove: estratto(p, m.index, m.index + m[0].length),
+      prova: `${m[iParte]} su ${m[iTutto]} fa ${vero.toLocaleString("it-IT", { maximumFractionDigits: Math.max(1, decimali) })}%.`, cosaFare: "Uno dei tre numeri è sbagliato: ricontrollali sulla fonte." }));
   }
   return out;
 }
@@ -96,14 +109,16 @@ export function nomi(paragrafi) {
   for (const p of paragrafi) for (const m of p.matchAll(/(?<![\p{L}\p{N}])\p{L}[\p{L}]{5,}(?![\p{L}\p{N}])/gu)) {
     const w = m[0];
     if (!/^\p{Lu}\p{Ll}+$/u.test(w)) { minuscole.add(w.toLowerCase()); continue; }
-    const inizio = !m.index || /[.!?:»"”(]\s*$/.test(p.slice(0, m.index)), v = conta.get(w) || { volte: 0, dentro: 0, qui: "" };
-    v.volte++; if (!inizio) v.dentro++; if (!v.qui || !inizio) v.qui = estratto(p, m.index, m.index + w.length);
+    const inizio = !m.index || /[.!?:»"”(]\s*$/.test(p.slice(Math.max(0, m.index - 6), m.index)), v = conta.get(w) || { volte: 0, dentro: 0, qui: "" };
+    v.volte++; if (!inizio) v.dentro++; if (!v.qui || (!inizio && v.dentro === 1)) v.qui = estratto(p, m.index, m.index + w.length);
     conta.set(w, v);
   }
   const propri = [...conta].filter(([w, v]) => v.dentro && !minuscole.has(w.toLowerCase()));
+  const comuni = new Map(); // solo i nomi frequenti, divisi per iniziale: così anche un libro intero resta veloce
+  for (const x of propri) if (x[1].volte >= 3) { if (!comuni.has(x[0][0])) comuni.set(x[0][0], []); comuni.get(x[0][0]).push(x); }
   for (const [raro, r] of propri) {
     if (r.volte > 2) continue;
-    const vicino = propri.find(([w, v]) => v.volte >= 3 && v.volte >= r.volte * 3 && w[0] === raro[0] && unaLettera(senzaAccenti(raro), senzaAccenti(w)) &&
+    const vicino = (comuni.get(raro[0]) || []).find(([w, v]) => v.volte >= r.volte * 3 && unaLettera(senzaAccenti(raro), senzaAccenti(w)) &&
       raro.slice(0, -1) !== w.slice(0, -1) && !raro.startsWith(w) && !w.startsWith(raro)); // Paolo e Paola, Turchi e Turchia: parole diverse
     if (vicino) out.push(segnalazione({ livello: "dubbio", titolo: `Forse lo stesso nome: ${raro} e ${vicino[0]}`, dove: r.qui,
       prova: `«${vicino[0]}» compare ${vicino[1].volte} volte, «${raro}» ${r.volte === 1 ? "una volta sola" : r.volte + " volte"}.`, cosaFare: "Se è la stessa persona o lo stesso luogo, usa una sola forma." }));
@@ -140,6 +155,8 @@ export function citazioni(corpo, bibliografia, motore = globalThis.REV_CHECKER) 
   const nonAutori = new Set([...MESI, ...GIORNI, "roma", "milano", "torino", "firenze", "bologna", "italia", "legge", "nel", "dal", "anno", "tabella", "figura", "capitolo"]);
   for (const p of corpo) for (const r of re) for (const m of p.matchAll(r)) {
     if (!/^\p{Lu}/u.test(m[1]) || nonAutori.has(m[1].toLowerCase())) continue;
+    // «su Nature (2024)», «in Physical Review Letters (2026)», «NBER, 2026»: riviste ed enti, non cognomi
+    if (/^\p{Lu}{2,5}$/u.test(m[1]) || (r === re[1] && /(?<!\p{L})(?:[Ss]u|[Ii]n|[Ss]ul|[Ss]ulla|[Ss]ullo|[Nn]el|[Nn]ella|[Dd]al|[Dd]alla)\s+(?:\p{Lu}[\p{L}'’-]+\s+){0,4}$/u.test(p.slice(Math.max(0, m.index - 80), m.index)))) continue;
     const nome = m[1], anno = m[2], chiave = nome + anno; if (visti.has(chiave)) continue; visti.add(chiave);
     const sue = voci.filter((v) => v.testo.includes(" " + motore.normalize(nome) + " ")), dove = estratto(p, m.index, m.index + m[0].length);
     if (sue.some((v) => v.anni.includes(anno))) continue;

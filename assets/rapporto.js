@@ -2,7 +2,10 @@
 import { LIVELLI, DECISIONI } from "./contratto.js";
 
 export function inFila(risultati) {
-  return risultati.flatMap((r) => r.segnalazioni.map((s, i) => ({ ...s, chiave: `${r.id}-${i}`, controllo: r.nome })))
+  // La chiave dipende dal contenuto: rifacendo il controllo, le decisioni già prese restano al loro posto.
+  const viste = new Map();
+  const chiave = (r, s) => { const k = `${r.id}|${s.titolo}|${s.dove}`, n = (viste.get(k) || 0) + 1; viste.set(k, n); return `${k}|${n}`; };
+  return risultati.flatMap((r) => r.segnalazioni.map((s) => ({ ...s, chiave: chiave(r, s), controllo: r.nome })))
     .sort((a, b) => LIVELLI[a.livello].ordine - LIVELLI[b.livello].ordine);
 }
 

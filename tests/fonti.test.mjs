@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { controlla, semplice, traduci } from "../controlli/fonti.js";
 import { creaDocumento } from "../assets/documento.js";
 import { verifica } from "../assets/contratto.js";
-import { sintesi, inTesto } from "../assets/rapporto.js";
+import { inFila, sintesi, inTesto } from "../assets/rapporto.js";
 
 const VOCE = "Eco, U. (1977). Come si fa una tesi di laurea. Milano: Bompiani.", DOC = creaDocumento("Testo.\nBibliografia\n" + VOCE);
 const vuoti = { "api.crossref.org/works?": rispondi({ message: { items: [] } }), "googleapis.com": rispondi({}), "openlibrary.org": rispondi({ docs: [] }) };
@@ -29,7 +29,7 @@ test("dall'HTML dei cataloghi escono solo testo e link http", () => {
 test("il rapporto dice che cosa manca e chi ha firmato", async () => {
   imposta(vuoti); const risultati = [await controlla(DOC)], saltati = ["Confronto con l'originale"];
   assert.match(sintesi(risultati, saltati).avvisi.join(), /Non eseguito: Confronto/);
-  const t = inTesto({ risultati, saltati, decisioni: { "fonti-0": "bene" }, firma: " Anna\nBianchi " });
+  const t = inTesto({ risultati, saltati, decisioni: { [inFila(risultati)[0].chiave]: "bene" }, firma: " Anna\nBianchi " });
   assert.match(t, /Rivisto da: Anna Bianchi\nDecisioni ancora da prendere: 0/); assert.match(t, /Decisione: Va bene così/); assert.match(t, /Che cosa non è stato controllato/);
   assert.match(inTesto({ risultati: [], saltati }), /nessuno ha ancora firmato/);
 });

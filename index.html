@@ -39,7 +39,8 @@
 
     <p class="scelta"><input type="checkbox" id="online"><label for="online">Cerca anche le fonti nei cataloghi online. <span>Le voci della bibliografia vengono inviate a Crossref, DataCite, doi.org, OpenAlex, Open Library e Google Libri. Il resto del testo non lascia questo computer.</span></label></p>
 
-    <div class="azioni"><button type="submit" id="avvia">Controlla</button><button type="button" id="ferma" class="secondario" hidden>Interrompi le fonti</button><p id="avanzamento" role="status" aria-live="polite"></p></div>
+    <p class="avviso" id="vecchio">Se questo avviso non sparisce, il browser è troppo vecchio o blocca JavaScript: aggiornalo, oppure provane un altro.</p>
+    <div class="azioni"><button type="submit" id="avvia" disabled>Controlla</button><button type="button" id="ferma" class="secondario" hidden>Interrompi</button><p id="avanzamento" role="status" aria-live="polite"></p></div>
   </form>
 
   <section id="rapporto" hidden aria-labelledby="titolo-rapporto">
@@ -47,6 +48,7 @@
     <p id="testa"></p>
     <div id="avvisi"></div>
     <ol id="segnalazioni"></ol>
+    <button type="button" id="altre" class="secondario" hidden></button>
     <h3>Che cosa non è stato controllato</h3>
     <div id="limiti"></div>
     <div class="firma">

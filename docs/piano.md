@@ -7,6 +7,12 @@ Pagina unica, lettura di Word, PDF e testo, tre controlli, rapporto da firmare e
 
 **Limite di queste prove:** dicono quanto disturba, non quanto gli sfugge. Per quello serve una serie di testi con errori messi apposta.
 
+**Prove di resistenza (26 dicembre).** Oltre 200.000 testi casuali senza un blocco; un milione di caratteri; file rotti, vuoti o del tipo sbagliato; rete assente; cataloghi in errore o muti; Python che non si scarica; controllo interrotto; solo tastiera; accessibilità in chiaro e scuro. Stanno in `tests/guasti.mjs`, tranne i testi casuali.
+
+**Errori messi apposta in testi veri.** Confronto: 218 modifiche su 218 segnalate (numeri, anni, «non» tolti, «può» diventato «deve»), nessun falso allarme su 149 coppie uguali o con una parola cambiata. Coerenza: 24 errori su 27. Le frasi le ha scritte Claude, che ha scritto anche le regole, e alcune regole sono state corrette guardandole: non è una prova alla cieca.
+
+**Non provato:** Firefox e Safari, un telefono vero, i cataloghi veri dal sito online.
+
 ## Prossimi passi
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.
 2. **Nomi e virgolette nel confronto:** nome cambiato, citazione ritoccata.
