@@ -21,7 +21,10 @@ async function carica(ingresso, area, stato, tieniNote) {
     if (!r.testo.trim()) throw new Error("Non c'è testo: forse è una scansione.");
     area.value = r.testo; if (tieniNote) file = r;
     stato.textContent = `${f.name}: letto.` + (tieniNote && r.note.length ? ` Note trovate: ${r.note.length}.` : "") + (r.tipo === "pdf" ? " Nei PDF le note restano mescolate al testo." : "");
-  } catch (e) { stato.textContent = `Non riesco a leggere ${f.name}. ${e.message} Puoi incollare il testo.`; }
+  } catch (e) {
+    const perche = /password/i.test(e.message) ? "È protetto da una password." : /invalid pdf|missing pdf|bad xref|unexpected server|formaterror/i.test(e.message) ? "Il file è rovinato o incompleto." : e.message;
+    stato.textContent = `Non riesco a leggere ${f.name}. ${perche} Puoi incollare il testo.`;
+  }
   ingresso.value = "";
 }
 $("file-testo").addEventListener("change", (e) => carica(e.target, $("testo"), $("stato-testo"), true));

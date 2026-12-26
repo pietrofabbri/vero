@@ -4,7 +4,7 @@
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 import { estratto } from "../assets/documento.js";
-import { accoppia, filtraDati, frasiSpostate, giaDetto, monete, precisazioniPerse, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
+import { accoppia, filtraDati, frasiSpostate, frazioniPrecise, giaDetto, monete, precisazioniPerse, predicatiNegati, somiglianza, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
 import { citazioni, nomi as nomiDiversi, SENZA_NOMI } from "./nomi-citazioni.js";
 
 export const LINGUE = { it: "Italiano", en: "Inglese", fr: "Francese", de: "Tedesco", es: "Spagnolo", pt: "Portoghese", nl: "Olandese", pl: "Polacco", ru: "Russo", tr: "Turco", id: "Indonesiano" };
@@ -44,6 +44,7 @@ export function traduci(esito, originale, modificato, lingua) {
   s.push(...monete(originale, modificato).filter((x) => !s.some((y) => y.titolo.startsWith("Numero diverso") && y.dove === x.dove)));
   s.push(...verbiModali(originale, modificato, lingua, s), ...nomiDiversi(originale, modificato, lingua), ...ritoccate);
   s.push(...frasiSpostate(originale, modificato, lingua, s));
+  s.push(...predicatiNegati(originale, modificato, lingua, s), ...frazioniPrecise(originale, modificato, lingua));
 
   const limiti = ["Non vede i contrari fuori elenco («evitando» che diventa «provocando»).", "Vale per due versioni nella stessa lingua: le traduzioni non sono ancora provate.", "Se l'originale è sbagliato, non se ne accorge."];
   if (SENZA_NOMI.includes(lingua)) limiti.unshift("In questa lingua i nomi cambiati non sono controllati.");

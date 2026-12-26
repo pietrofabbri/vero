@@ -22,7 +22,9 @@ Dopo la misura è stato corretto un difetto delle date nel confronto e tolta la 
 
 **Punti deboli noti:** quote a parole (1 su 8 sulla B), date di vita dette in due modi (0 su 4), falsi allarmi del confronto quando il testo è molto riscritto, «72 euro» che diventa «72 dollari» (a parole il motore non lo vede), un cognome segnalato come mancante in bibliografia in un testo vero, da capire.
 
-**Non provato:** Firefox e Safari, un telefono vero, i cataloghi veri dal sito online.
+**Cataloghi veri (26 dicembre),** solo Crossref e Open Library, dal terminale. Nessuna delle 3 opere inventate risulta trovata. Trovato e corretto in REV un difetto: tre libri giusti erano confrontati con una loro recensione (R-70). Senza Google Libri, un anno sbagliato di un libro spesso non si può smentire: il rapporto dice allora che l'anno non è stato controllato. Il controllo è lento: circa 80 secondi per 16 voci, perché Crossref chiede di rallentare.
+
+**Non provato:** Firefox e Safari, un telefono vero, Google Libri, DataCite, OpenAlex e doi.org dal sito online.
 
 ## Prossimi passi
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.

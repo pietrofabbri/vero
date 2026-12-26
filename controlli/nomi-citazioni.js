@@ -32,7 +32,7 @@ function propri(testo, tedesco) {
   return out;
 }
 
-const inizioFrase = (w) => /^(?:della|dalla|nella|alla|sulla|dello|degli|delle|come|dove|anche|with|from|dans|avec|pour|quando|mentre|secondo)$/i.test(w);
+const inizioFrase = (w) => /^(?:della|dalla|nella|alla|sulla|dello|degli|delle|come|dove|anche|with|from|dans|avec|pour|quando|mentre|secondo|dopo|prima|oggi|ieri|domani|così|allora|però|perché|poiché|siccome|appena|intanto|infine|ferragosto|natale|pasqua|capodanno|epifania)$/i.test(w);
 
 export function nomi(originale, modificato, lingua = "it") {
   if (SENZA_NOMI.includes(lingua)) return [];
@@ -40,8 +40,8 @@ export function nomi(originale, modificato, lingua = "it") {
   const inO = new Set(parole(o)), inN = new Set(parole(n));
   const sigle = (t) => new Set(t.match(/(?<!\p{L})\p{Lu}{2,6}(?!\p{L})/gu) || []), sO = sigle(o), sN = sigle(n);
   const inSigla = (w, s) => [...s].some((x) => x.includes(w[0]));
-  const via = [...A].filter(([w, v]) => v.certo && !inN.has(w.toLowerCase()) && !inSigla(w, new Set([...sN].filter((x) => !sO.has(x)))));
-  const nuovi = [...B].filter(([w, v]) => v.certo && !inO.has(w.toLowerCase()) && !inSigla(w, new Set([...sO].filter((x) => !sN.has(x)))));
+  const via = [...A].filter(([w, v]) => v.certo && !inizioFrase(w) && !inN.has(w.toLowerCase()) && !inSigla(w, new Set([...sN].filter((x) => !sO.has(x)))));
+  const nuovi = [...B].filter(([w, v]) => v.certo && !inizioFrase(w) && !inO.has(w.toLowerCase()) && !inSigla(w, new Set([...sO].filter((x) => !sN.has(x)))));
   const out = [], usati = new Set();
   const metti = (a, b) => {
     usati.add(a[0]).add("+" + b[0]);

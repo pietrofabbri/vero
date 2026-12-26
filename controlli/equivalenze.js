@@ -29,6 +29,14 @@ export function altreForme(testo) {
   // «Duecentotrenta» a inizio frase, «cinquant'anni», «ultrasessantenni», «mezzo secolo»
   for (const m of t.matchAll(/(?<!\p{L})\p{Lu}\p{Ll}{2,}(?!\p{L})/gu)) { const x = inCifre(m[0]); if (x) v.add(x); }
   for (const m of t.matchAll(re("(\\p{L}+)(?:'anni|enn[eio])"))) { const w = m[1].toLowerCase().replace(/^(?:ultra|over)/, ""), x = inCifre(w + "a") || inCifre(w + "i"); if (x) v.add(x); }
+  const quanti = (w) => (/^un[oa']?$/i.test(w) ? 1 : /\d/.test(w) ? +w : inCifre(w));
+  for (const m of t.matchAll(re("(\\d+|\\p{L}+) (dozzine|decine|secoli|decenni|settimane|lustri|anni)"))) { const x = quanti(m[1]); if (x) v.add(x * { dozzine: 12, decine: 10, secoli: 100, decenni: 10, settimane: 7, lustri: 5, anni: 12 }[m[2].toLowerCase()]); }
+  if (re("un anno e mezzo").test(t)) v.add(18); if (re("ogni settimana|alla settimana|settimanal\\p{L}+").test(t)) v.add(7);
+  if (re("mezzo centimetro").test(t)) v.add(5); if (re("mezzo chilo").test(t)) v.add(500); if (re("mezzo litro").test(t)) v.add(500); if (re("mezzo chilometro").test(t)) v.add(500);
+  if (re("la metà|metà|dimezz\\p{L}+").test(t)) v.add(50); // e in percentuale:
+  for (const m of t.matchAll(re("(un|due|tre|quattro) (terz[oi]|quart[oi]|quint[oi]|decim[oi])"))) v.add(Math.round(quanti(m[1]) / { t: 3, q: /^quart/i.test(m[2]) ? 4 : 5, d: 10 }[m[2][0].toLowerCase()] * 100));
+  for (const m of t.matchAll(/(?<![\d.,])(\d{1,2})[.:](\d{2})(?![\d.,%])/g)) if (+m[1] < 24 && +m[2] < 60) v.add("ore " + +m[1]);
+  if (re("mezzogiorno e mezz[ao]").test(t)) ora(12, 30);
   if (re("mezzo secolo").test(t)) v.add(50); if (re("un secolo").test(t)) v.add(100);
   for (const m of t.matchAll(re("(\\p{L}{3,}) (?:ore|minuti|secondi|metri|chili|grammi|chilometri|persone)"))) { const x = inCifre(m[1]); if (x) v.add(x); }
   const fisse = { "mezz'ora|mezzora": 30, "tre quarti d'ora": 45, "un quarto d'ora": 15, "un'ora": 60, "un'ora e mezz[ao]": 90, "una settimana": 7, "due settimane": 14, "una dozzina": 12, "una decina": 10, "una quindicina": 15, "una ventina": 20, "una trentina": 30, "una quarantina": 40, "una cinquantina": 50, "una sessantina": 60, "un centinaio": 100, "un migliaio": 1000, "un anno": 12, "(?:sei mesi|un semestre)": 6 };
@@ -56,6 +64,23 @@ export function valore(dato, testo = "") {
 }
 const moneta = (s, testo) => { const x = String(s), n = x.replace(/[^\d.,]/g, "").replace(/\./g, "\\."); const vicino = n ? new RegExp(`(\\$|£|€|USD|dollari|sterline|euro)?\\s?${n}\\s?(?:mila\\s)?(\\$|£|€|USD|dollari|sterline|euro)?`, "iu").exec(testo) : null; const m = (x + " " + (vicino ? (vicino[1] || "") + (vicino[2] || "") : "")).toLowerCase(); return /\$|usd|dollar/.test(m) ? "$" : /£|sterlin/.test(m) ? "£" : /€|euro/.test(m) ? "€" : ""; };
 
+/** Quante volte compare ogni valore, in cifre o in lettere. */
+function conteggio(testo) {
+  const c = new Map(), t = testo.replace(/’/g, "'"), piu = (x) => c.set(x, (c.get(x) || 0) + 1);
+  for (const m of t.matchAll(/(?<![\d.,:/-])(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(?![\d:/]|[.,]\d)(?:\s?(mila)(?!\p{L}))?/gu)) piu(cifra(m[1] + (m[2] ? "," + m[2] : "")) * (m[3] ? 1000 : 1));
+  for (const m of t.matchAll(/(?<!\p{L})\p{L}{3,}(?!\p{L})/gu)) { const x = inCifre(m[0]); if (x > 2) piu(x); }
+  return c;
+}
+const MESI = "gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre", FESTE = { "15 agosto": "ferragosto", "25 dicembre": "natale", "1 gennaio": "capodanno", "6 gennaio": "epifania", "31 dicembre": "san silvestro", "26 dicembre": "santo stefano" };
+/** Vero se la data c'è nel testo detta a pezzi: «dal 6 al 20 febbraio», «il 20 dello stesso mese», «Ferragosto». */
+export function dataSparsa(data, testo) {
+  const m = new RegExp(`^(\\d{1,2})[°º]? (${MESI})(?: (\\d{4}))?$`, "i").exec(String(data)); if (!m) return false;
+  const g = +m[1], mese = m[2].toLowerCase(), t = testo.replace(/\s+/g, " ");
+  if (m[3] && !t.includes(m[3])) return false;
+  if (FESTE[`${g} ${mese}`] && re(FESTE[`${g} ${mese}`]).test(t)) return true;
+  return re(`${g} (?:al|e|e il|o|o il|,) ?\\d{1,2} ${mese}`).test(t) || (re(mese).test(t) && re(`${g} (?:dello stesso|del medesimo|di quel) mese`).test(t));
+}
+
 /** Toglie dai dati tolti, aggiunti e cambiati quelli che dall'altra parte ci sono in un'altra forma. */
 export function filtraDati(gruppi, originale, modificato, lingua) {
   if (lingua !== "it") return gruppi;
@@ -63,15 +88,27 @@ export function filtraDati(gruppi, originale, modificato, lingua) {
   const via = [], nuovi = [];
   for (const g of gruppi) { via.push(...g.via); nuovi.push(...g.nuovi); }
   const vO = via.map((x) => valore(x, originale)), vN = nuovi.map((x) => valore(x, modificato));
+  // Lo stesso valore c'è tante volte di qua quante di là, in cifre o in lettere: niente è cambiato.
+  const nO = conteggio(originale), nN = conteggio(modificato), pari = (v) => typeof v === "number" && v > 2 && nO.get(v) > 0 && nO.get(v) === nN.get(v);
+  const pomeriggio = (v, altri) => typeof v === "number" && v > 0 && v < 24 && altri.some((k) => typeof k === "number" && Math.abs(k - v) === 12);
   const cOra = (v, forme) => typeof v === "string" && forme.has(v);
-  const cE = (v, forme, altri) => v !== null && (forme.has(v) || altri.includes(v) || cOra(v, forme));
+  const cE = (v, forme, altri) => v !== null && (pari(v) || forme.has(v) || altri.includes(v) || cOra(v, forme));
   // «alle otto e mezza»: il motore vede un «otto» in più, che è l'ora già ritrovata.
-  const oraDetta = (x, forme, altri) => { const v = valore(x); return typeof v === "number" && forme.has("parola:" + v) && altri.some((k) => typeof k === "string" && (k.startsWith(v + ":") || k.startsWith(v + 12 + ":"))); };
+  const oraDetta = (x, forme, altri) => { const v = valore(x); return typeof v === "number" && forme.has("parola:" + v) && (pomeriggio(v, altri) || altri.some((k) => typeof k === "string" && (k.startsWith(v + ":") || k.startsWith(v + 12 + ":")))); };
   const resto = (x, testo) => /^0+$/.test(x) && /\d[.:]00(?!\d)/.test(testo); // il «00» di «19:00»
   const unOrario = (x, testo, forme) => { const n = /^\d{1,2}$/.test(x) ? +x : null; return n !== null && forme.has(`${n % 24}:0`) && re(`(?:alle|dalle|delle|le|ore|all')\\s*${x}`).test(testo); };
   const quasiArticolo = (x, testo) => /^due$/i.test(x) && re("(?:quest[ei]|quell[ei]|quei|l[ei]|i|nell[ei]|dell[ei]|dei|entramb[ei]|tutt[ei] e) due").test(testo);
   const stessaMoneta = (a, b) => { const x = moneta(a, originale), y = moneta(b, modificato); return x === y || !x || !y; };
   // Date e codici non si toccano: «1 novembre 2026» e «1 novembre 2025» cominciano con lo stesso numero.
+  const spiegatoO = (x) => cE(valore(x, originale), fN, vN) || oraDetta(x, fO, vN) || unOrario(x, originale, fN), spiegatoN = (x) => cE(valore(x, modificato), fO, vO) || oraDetta(x, fN, vO) || unOrario(x, modificato, fO);
+  gruppi = gruppi.map((g) => {
+    if (g.nome === "Data") return { ...g, cambiati: g.cambiati.filter((x) => !(dataSparsa(x.original, modificato) && dataSparsa(x.candidate, originale))), via: g.via.filter((x) => !dataSparsa(x, modificato)), nuovi: g.nuovi.filter((x) => !dataSparsa(x, originale)) };
+    if (g.nome === "Codice") return g;
+    // Il motore accoppia in ordine: se uno dei due dati c'è anche dall'altra parte, la coppia è sbagliata e l'altro si guarda da solo.
+    const via = [...g.via], nuovi = [...g.nuovi], cambiati = [];
+    for (const x of g.cambiati) { const a = spiegatoO(x.original), b = spiegatoN(x.candidate); if (a === b) cambiati.push(x); else if (a) nuovi.push(x.candidate); else via.push(x.original); }
+    return { ...g, via, nuovi, cambiati };
+  });
   return gruppi.map((g) => g.nome === "Data" || g.nome === "Codice" ? g : ({ ...g,
     cambiati: g.cambiati.filter((x) => { const a = valore(x.original, originale), b = valore(x.candidate, modificato); return !(a !== null && a === b && stessaMoneta(x.original, x.candidate)) && !(fN.has(a) && fO.has(b)); }),
     via: g.via.filter((x) => !cE(valore(x, originale), fN, vN) && !oraDetta(x, fO, vN) && !quasiArticolo(x, originale) && !resto(x, originale) && !unOrario(x, originale, fN)),
@@ -98,14 +135,19 @@ const ECCETTO = "salvo|tranne|eccetto|eccezion[ei]|fuorché|se non|ma non|esclus
 const NEGA = "non|senza|né|nessun[oa]?|niente|nulla|mai|evit\\p{L}+|priv[oaie] di|viet\\p{L}+|divieto|impossibil\\p{L}+|esclus[oaie]|neppure|nemmeno|neanche";
 const OBBLIGO = "dev[eo]|devono|dovr\\p{L}+|dovev\\p{L}+|debba\\p{L}*|obblig\\p{L}+|tenut[oaie] a[d]?|occorr\\p{L}+|bisogna|necessari[oaie]|va|vanno|andr(?:à|anno)|condannat[oaie]|serv(?:e|ono)|richied\\p{L}+|richiest[oaie]|impone|impongono";
 const POSSIBILE = "può|puoi|possono|possiamo|potr\\p{L}+|potev\\p{L}+|possa\\p{L}*|facoltà|basta|bastano|possibil[ei]|consentit[oaie]|permess[oaie]|permett\\p{L}+|(?!responsabil|variabil|amabil|probabil|stabil|sensibil|terribil)\\p{L}{3,}[ai]bil[ei]|diritto|liber[oaie] di|in grado";
+const ORDINE = /^\s*[«“"]?(?:Non\s+)?\p{Lu}?\p{L}+(?:ate|ete|ite|ateli|atela|atelo|atele|etelo|etela|etevi|atevi)(?!\p{L})/u, SOLO = re("(?:può|possono|potrà|potranno) (?:\\p{L}+ ){0,2}(?:solo|soltanto|solamente|esclusivamente)");
 /** Vero se le due frasi, dette con parole diverse, negano o obbligano allo stesso modo. */
 export function stessoSenso(tipo, a, b, lingua) {
   if (lingua !== "it") return false;
   const x = prepara(a), y = prepara(b);
   // Due frasi quasi identiche in cui cambia solo il numero dei «non»: è un cambiamento, non un altro modo di dirlo.
-  if (tipo === "negation" && conta(x, "non") !== conta(y, "non") && simili(insieme(x, NEGA), insieme(y, NEGA)) >= 0.9) return false;
-  if (tipo === "negation") return conta(x, NEGA) === conta(y, NEGA) || (conta(x, ECCETTO) > 0 && conta(y, ECCETTO) > 0 && Math.abs(conta(x, NEGA) - conta(y, NEGA)) <= 2);
-  if (tipo === "modality") { const segni = (f) => [conta(f, OBBLIGO), conta(f, POSSIBILE)], [o1, p1] = segni(x), [o2, p2] = segni(y); return !!o1 === !!o2 && !!p1 === !!p2 && (o1 - o2) * (p1 - p2) >= 0; }
+  const quasiUguali = simili(insieme(x, NEGA), insieme(y, NEGA)) >= 0.9;
+  const apreNessuno = /^\W*(?:(?:e|ma|poi|però) )?(?:nessun|niente|nulla|mai)/;
+  if (tipo === "negation" && quasiUguali && conta(a.toLowerCase(), "non") !== conta(b.toLowerCase(), "non") && !apreNessuno.test(x) && !apreNessuno.test(y)) return false;
+  if (tipo === "negation") return conta(x, NEGA) === conta(y, NEGA) || (!quasiUguali && conta(x, ECCETTO) > 0 && conta(y, ECCETTO) > 0 && Math.abs(conta(x, NEGA) - conta(y, NEGA)) <= 2);
+  if (tipo === "modality") { // «Lasciate riposare» obbliga come «deve riposare»; «può… solo con» obbliga come «occorre»
+    if ((ORDINE.test(a) && conta(y, OBBLIGO)) || (ORDINE.test(b) && conta(x, OBBLIGO))) return true;
+    if ((SOLO.test(x) && conta(y, OBBLIGO)) || (SOLO.test(y) && conta(x, OBBLIGO))) return true; const segni = (f) => [conta(f, OBBLIGO), conta(f, POSSIBILE)], [o1, p1] = segni(x), [o2, p2] = segni(y); return !!o1 === !!o2 && !!p1 === !!p2 && (o1 - o2) * (p1 - p2) >= 0; }
   return false;
 }
 
@@ -198,3 +240,31 @@ export function accoppia(gruppo, originale, modificato) {
   }
   return { ...gruppo, via, nuovi, cambiati };
 }
+
+/** «non è difficile» → «è difficile», anche in frasi riscritte da capo: conta lo stesso aggettivo, detto una volta sola per parte. */
+export function predicatiNegati(originale, modificato, lingua, gia) {
+  if (lingua !== "it") return [];
+  const leggi = (testo) => { const v = new Map(), t = testo.replace(/\s/g, " ");
+    for (const m of t.matchAll(re("(?:(non|né|neppure|nemmeno) (?:\\p{L}{1,4} )?)?(è|sono|era|erano|fu|furono|sarà|saranno|risulta|risultano|resta|restano|diventa|sembra)(?: (?:però|invece|più|molto|poi|anche|ancora|stat[oaie]|risultat[oaie]|sempre)){0,3} (\\p{L}{5,})"))) {
+      const k = m[3].toLowerCase().replace(/[aeio]$/, "").replace(/(?:issim|h)$/, ""); v.set(k, v.has(k) ? null : { nega: !!m[1], detto: m[0], dove: estratto(t, m.index, m.index + m[0].length), solo: t.slice(m.index, m.index + m[0].length + 30) }); }
+    return v; };
+  const A = leggi(originale), B = leggi(modificato), out = [];
+  for (const [k, a] of A) { const b = B.get(k); if (!a || !b || a.nega === b.nega) continue;
+    if (/(?<!\p{L})(?:solo|soltanto|tutt)/u.test(a.solo + b.solo) || gia.some((s) => /^Negaz|^Citaz/.test(s.titolo) && s.dove.replace(/\s/g, " ").includes(b.detto))) continue;
+    out.push(segnalazione({ livello: "dubbio", titolo: "Negazione cambiata", dove: b.dove, prova: `Nell'originale: «${a.dove}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })); }
+  return out;
+}
+
+/** «Circa un terzo» → «un terzo»: il motore guarda le precisazioni solo davanti ai numeri. */
+export function frazioniPrecise(originale, modificato, lingua) {
+  if (lingua !== "it") return [];
+  const leggi = (testo) => { const v = new Map(), t = testo.replace(/\s/g, " ");
+    for (const m of t.matchAll(re("(?:(circa|quasi|oltre|almeno|più di|meno di|poco più di|poco meno di|al massimo|appena) )?(?:il |la |l')?((?:un|due|tre|quattro) (?:terz[oi]|quart[oi]|quint[oi]|decim[oi])|(?<=la )metà)(?: d'ora)?"))) if (!/d'ora$/.test(m[0])) { const k = m[2].toLowerCase(); v.set(k, v.has(k) ? null : { q: (m[1] || "").toLowerCase(), detto: m[0].trim(), dove: estratto(t, m.index, m.index + m[0].length), dopo: t.slice(m.index + m[0].length, m.index + m[0].length + 12) }); }
+    return v; };
+  const A = leggi(originale), B = leggi(modificato), out = [];
+  for (const [k, a] of A) { const b = B.get(k); if (!a || !b || a.q === b.q || /circa/.test(a.dopo + b.dopo) || (a.q && b.q && /meno/.test(a.q) === /meno/.test(b.q))) continue;
+    out.push(segnalazione({ livello: "dubbio", titolo: `Precisazione cambiata: ${a.detto} → ${b.detto}`, dove: b.dove, prova: `Nell'originale: «${a.dove}».`, cosaFare: "«Circa», «almeno» e «al massimo» cambiano il significato: rimetti la parola giusta." })); }
+  return out;
+}
+/** Quanto si somigliano due frasi, da 0 a 1. Sotto 0,2 il motore può aver accoppiato frasi diverse. */
+export const somiglianza = (a, b) => simili(insieme(a), insieme(b));

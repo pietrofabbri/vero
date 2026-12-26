@@ -1,10 +1,10 @@
 {
  "rev": {
   "repo": "pietrofabbri/rev",
-  "commit": "896a587c1622e7e2fabef23c5782c6727070e8d8",
+  "commit": "a1781f5e1cc44c0d1a1d925be3845efe5bf1b3a4",
   "file": {
-   "motori/rev/checker.js": "3b2c34e87053f76651b5db5b1106d16fd43f2c6b2f93eca01e7ed7d6e7f2919c",
-   "motori/rev/estrai.js": "fe19947546fc47e78778250736d5f7d55aea3ce111c0fb6fddbf789c88d3c292",
+   "motori/rev/checker.js": "2874d4158c73dbeee96007292a65b9698da6260aaf518ec5d9e7a72253b4fb14",
+   "motori/rev/estrai.js": "3d62c452e1fc4fa31217f7956981006d245a080e6d0bfa3a0a35151064dc7ad0",
    "motori/rev/vendor/pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
    "motori/rev/vendor/pdfjs/README.txt": "09233a7b6dd9de2d2e9fb981a0e86dc7472e8a8427cc46739f96f329aa39ba1d",
    "motori/rev/vendor/pdfjs/pdf.mjs": "ecb12f031c292f4e8ed8c24c934cd7933f6f095ed38068533b38ddb1ecb4664b",
