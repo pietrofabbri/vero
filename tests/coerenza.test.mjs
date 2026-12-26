@@ -60,3 +60,20 @@ test("note: rinvio iniziale e autore mancante", () => {
   assert.deepEqual(titoli(s), ["La prima nota è un rinvio", "Citato in nota, manca in bibliografia: ROSSI"]);
 });
 test("rispetta il contratto, anche con testo vuoto", () => { for (const t of ["", "Il 31 giugno 2024."]) assert.deepEqual(verifica(C.controlla(creaDocumento(t))), []); });
+
+test("quote dette a parole", () => {
+  assert.equal(C.quote(["Le risposte valide sono state 192. Tra queste, 48 (il 35%) sono di ragazzi."]).length, 1);
+  assert.equal(C.quote(["Sono state censite 360 piante. Di queste 36, circa una su cinque, sono malate."]).length, 1);
+  tace(C.quote, "Le risposte valide sono state 192. Tra queste, 48 (il 25%) sono di ragazzi.", "Sono 80 panificatori, 52 dei quali da fuori: il 65% del totale.", "Le vendite sono 300, il 20% in più dell'anno prima, quando erano 250.");
+});
+test("nascita e morte dette in due modi", () => {
+  assert.equal(C.nasciteMorti(["Chi era Amedeo Corradengo? Nato a Savona nel 1897, tipografo.", "Amedeo Corradengo (1899-1971) è poco noto."]).length, 1);
+  assert.deepEqual(C.nasciteMorti(["Amedeo Corradengo, nato a Savona nel 1899, tipografo.", "Amedeo Corradengo (1899-1971) è poco noto."]), []);
+  assert.deepEqual(C.nasciteMorti(["Amedeo Corradengo (1899-1971) ebbe un figlio, nato nel 1925."]), []);
+});
+test("altri casi trovati alla cieca", () => {
+  assert.equal(C.date(["Il giorno 9 ottobre 2024, giovedì, alle ore 20.45."]).length, 1);
+  tace(C.date, "Il giorno 9 ottobre 2024, mercoledì, alle ore 20.45.", "Il 9 ottobre 2024, giovedì 10 e venerdì 11.");
+  tace(C.intervalli, "Archivio di Stato, buste 1204-1198.");
+  assert.equal(C.nomi(["L'ingegner Santacroce illustra i preventivi. Poi Santacroce risponde. L'ingegner Santacrocce saluta."]).length, 1);
+});

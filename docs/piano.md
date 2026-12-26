@@ -11,12 +11,23 @@ Pagina unica, lettura di Word, PDF e testo, tre controlli, rapporto da firmare e
 
 **Errori messi apposta in testi veri.** Confronto: 218 modifiche su 218 segnalate (numeri, anni, «non» tolti, «può» diventato «deve»), nessun falso allarme su 149 coppie uguali o con una parola cambiata. Coerenza: 24 errori su 27. Le frasi le ha scritte Claude, che ha scritto anche le regole, e alcune regole sono state corrette guardandole: non è una prova alla cieca.
 
+**Prova alla cieca (26 dicembre).** 160 testi, 80 per controllo, scritti da istanze di Claude che non hanno visto le regole; in ogni metà 24 hanno errori nascosti e 16 sono puliti. La metà A è servita a correggere, la B è stata misurata solo nei totali. Sulla B:
+
+| Controllo | Errori trovati, prima | dopo | Testi puliti con falsi allarmi, prima | dopo |
+|---|---|---|---|---|
+| Coerenza interna | 24 su 45 | 31 su 45 | 1 su 16 | 2 su 16 |
+| Confronto | 27 su 41 | 39 su 41 | 12 su 16 | 10 su 16 |
+
+Dopo la misura è stato corretto un difetto delle date nel confronto e tolta la regola su «non solo»; la B non è stata rifatta. Sulla A, usata per correggere: 41 su 45 e 42 su 43, nessun testo pulito con falsi allarmi. La distanza tra A e B dice che le regole nuove sono ancora troppo legate agli esempi visti.
+
+**Punti deboli noti:** quote a parole (1 su 8 sulla B), date di vita dette in due modi (0 su 4), falsi allarmi del confronto quando il testo è molto riscritto, «72 euro» che diventa «72 dollari» (a parole il motore non lo vede), un cognome segnalato come mancante in bibliografia in un testo vero, da capire.
+
 **Non provato:** Firefox e Safari, un telefono vero, i cataloghi veri dal sito online.
 
 ## Prossimi passi
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.
-2. **Nomi e virgolette nel confronto:** nome cambiato, citazione ritoccata.
-3. **Misurare la coerenza interna** su testi con errori messi apposta, scritti da chi non ha scritto le regole.
+2. **Meno falsi allarmi nel confronto** e quote e date di vita più solide; poi una misura su testi nuovi, mai visti (la metà B è già stata usata).
+3. **Firefox, WebKit, file Word e PDF di ogni tipo, molte più fonti** sui cataloghi veri.
 4. **Frasi senza prova:** elenco delle affermazioni da verificare senza fonte. Prima va chiusa la regola D-04.
 5. **Qualità della scrittura:** frasi lunghe, ripetizioni, formule vuote; per la grammatica valutare LanguageTool.
 6. **La fonte lo dice davvero?** Richiede un servizio di IA: prima la decisione su costo e consenso.

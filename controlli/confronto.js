@@ -4,6 +4,8 @@
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 import { estratto } from "../assets/documento.js";
+import { filtraDati, precisazioniPerse, stessoSenso, verbiModali } from "./equivalenze.js";
+import { citazioni, nomi as nomiDiversi, SENZA_NOMI } from "./nomi-citazioni.js";
 
 export const LINGUE = { it: "Italiano", en: "Inglese", fr: "Francese", de: "Tedesco", es: "Spagnolo", pt: "Portoghese", nl: "Olandese", pl: "Polacco", ru: "Russo", tr: "Turco", id: "Indonesiano" };
 export const MAX_POLARITA = 40000; // oltre, il confronto frase per frase diventa troppo lento
@@ -14,13 +16,16 @@ function trova(testo, pezzo) {
   return m ? estratto(testo.replace(/\s/g, " "), m.index, m.index + m[0].length) : pezzo;
 }
 
-export function traduci(esito, originale, modificato) {
+export function traduci(esito, originale, modificato, lingua) {
   const s = [], c = esito.numeri.comparison;
   const gruppi = c ? [["Data", "Data tolta", "Data aggiunta", c.dates], ["Orario", "Orario tolto", "Orario aggiunto", c.times], ["Codice", "Codice tolto", "Codice aggiunto", c.codes], ["Numero", "Numero tolto", "Numero aggiunto", c]] : [];
-  for (const [nome, tolto, aggiunto, g] of gruppi) {
+  const dati = gruppi.map(([nome, tolto, aggiunto, g]) => {
     const via = [...g.removed], nuovi = [...g.added];
-    for (const x of g.changed) {
-      via.splice(via.indexOf(x.original), 1); nuovi.splice(nuovi.indexOf(x.candidate), 1);
+    for (const x of g.changed) { via.splice(via.indexOf(x.original), 1); nuovi.splice(nuovi.indexOf(x.candidate), 1); }
+    return { nome, tolto, aggiunto, via, nuovi, cambiati: g.changed };
+  });
+  for (const { nome, tolto, aggiunto, via, nuovi, cambiati } of filtraDati(dati, originale, modificato, lingua)) {
+    for (const x of cambiati) {
       s.push(segnalazione({ livello: "dubbio", titolo: `${nome} diverso: ${x.original} → ${x.candidate}`.replace("Data diverso", "Data diversa"), dove: trova(modificato, x.candidate),
         prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "Rimetti il dato dell'originale, se il cambiamento non è voluto." }));
     }
@@ -29,12 +34,16 @@ export function traduci(esito, originale, modificato) {
   }
   if (c) {
     c.qualifier_changed.forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `Precisazione cambiata: ${x.original} → ${x.candidate}`, dove: trova(modificato, x.candidate), prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "«Almeno», «circa» e «al massimo» cambiano il significato: rimetti la parola giusta." })));
+    s.push(...precisazioniPerse(c.qualifier_uncertain, originale, modificato));
     c.rounding.forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `Numero arrotondato: ${x.original} → ${x.candidate}`, dove: trova(modificato, x.candidate), prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "Decidi se l'arrotondamento va bene." })));
   }
   const nomi = { negation: "Negazione cambiata", modality: "Possibilità o obbligo cambiati", opposites: "Parola di senso contrario" }, cambi = esito.negazioni.changes || {};
-  for (const k of Object.keys(nomi)) (cambi[k] || []).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: nomi[k], dove: x.candidate, prova: `Nell'originale: «${x.original}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })));
+  for (const k of Object.keys(nomi)) (cambi[k] || []).filter((x) => !stessoSenso(k, x.original, x.candidate, lingua)).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: nomi[k], dove: x.candidate, prova: `Nell'originale: «${x.original}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })));
 
-  const limiti = ["Non vede nomi cambiati, citazioni ritoccate e contrari fuori elenco («evitando» che diventa «provocando»).", "Vale per due versioni nella stessa lingua: le traduzioni non sono ancora provate.", "Se l'originale è sbagliato, non se ne accorge."];
+  s.push(...verbiModali(originale, modificato, lingua, s), ...nomiDiversi(originale, modificato, lingua), ...citazioni(originale, modificato));
+
+  const limiti = ["Non vede i contrari fuori elenco («evitando» che diventa «provocando»).", "Vale per due versioni nella stessa lingua: le traduzioni non sono ancora provate.", "Se l'originale è sbagliato, non se ne accorge."];
+  if (SENZA_NOMI.includes(lingua)) limiti.unshift("In questa lingua i nomi cambiati non sono controllati.");
   let stato = "fatto";
   if (esito.negazioni.outcome === "not measurable") { stato = "a-meta"; limiti.unshift(`Testo oltre ${MAX_POLARITA.toLocaleString("it-IT")} caratteri: negazioni e obblighi non sono stati confrontati.`); }
   else if (esito.negazioni.outcome === "unsupported") { stato = "a-meta"; limiti.unshift("Negazioni e obblighi non sono disponibili in questa lingua."); }
@@ -59,5 +68,5 @@ function nelLavoro(messaggio) {
 }
 
 export async function controlla(originale, modificato, lingua, esegui = nelLavoro) {
-  return traduci(await esegui({ originale, modificato, lingua, maxPolarita: MAX_POLARITA }), originale, modificato);
+  return traduci(await esegui({ originale, modificato, lingua, maxPolarita: MAX_POLARITA }), originale, modificato, lingua);
 }

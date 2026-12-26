@@ -24,3 +24,20 @@ test("testo lungo o lingua senza negazioni: lo dice", async () => {
   const lungo = "Una frase qualsiasi. ".repeat(MAX_POLARITA / 20), r = await vai(lungo, lungo);
   assert.equal(r.stato, "a-meta"); assert.match(r.limiti[0], /40\.000 caratteri/);
 });
+const titoli = async (a, b, l) => (await vai(a, b, l)).segnalazioni.map((s) => s.titolo);
+test("nomi cambiati e citazioni ritoccate", async () => {
+  assert.deepEqual(await titoli("Ne parla la direttrice Ivana Corbelli.", "Ne parla la direttrice Ivana Cordelli."), ["Nome diverso: Corbelli → Cordelli"]);
+  assert.deepEqual(await titoli("Il convegno si tiene ogni anno a Lubiana.", "Il convegno si tiene ogni anno a Zagabria."), ["Nome diverso: Lubiana → Zagabria"]);
+  assert.deepEqual(await titoli("Disse: «Le carte sono chiare, anche se incomplete».", "Disse: «Le carte sono chiare e complete»."), ["Citazione ritoccata"]);
+  assert.deepEqual(await titoli("«Non mi aspettavo tanta gente», ha detto la cuoca.", "La cuoca: “Non mi aspettavo tanta gente”."), []);
+});
+test("detto in un altro modo: silenzio", async () => {
+  for (const [a, b] of [["Lasciate riposare per almeno 30 minuti.", "Lasciate riposare per almeno mezz'ora."], ["Il traghetto delle 16:20 è in orario.", "Il traghetto delle 16.20 è in orario."], ["Hanno donato 5.400 euro.", "Hanno donato € 5.400."],
+    ["La multa è di 210.000 euro.", "La multa è di 210mila euro."], ["Lo scaffale deve essere ancorato al muro.", "È obbligatorio ancorare lo scaffale al muro."]]) assert.deepEqual(await titoli(a, b), [], b);
+});
+test("le equivalenze non coprono i cambiamenti veri", async () => {
+  assert.deepEqual(await titoli("Nessuna modifica dal 1 novembre 2026.", "Nessuna modifica dal 1 novembre 2025."), ["Data diversa: 1 novembre 2026 → 1 novembre 2025"]);
+  assert.deepEqual(await titoli("Il viaggio dura circa 25 minuti.", "Il viaggio dura 25 minuti."), ["Precisazione tolta: circa 25 minuti → 25 minuti"]);
+  assert.deepEqual(await titoli("L'azienda può rinviare la consegna.", "L'azienda deve rinviare la consegna."), ["Possibilità o obbligo cambiati"]);
+  assert.equal((await titoli("Costa 72 €.", "Costa 72 $.")).length, 1);
+});
