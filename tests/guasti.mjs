@@ -18,6 +18,10 @@ const prove = {
     await p.fill("#testo", "Il 31 giugno 2024." + BIB); await p.check("#online"); await c.setOffline(true); await vai(p);
     assert.deepEqual(await titoli(p), ["Data che non esiste: 31 giugno 2024"]); assert.match(await p.textContent("#avvisi"), /solo in parte: Fonti/); assert.match(await p.textContent("#limiti"), /Non sappiamo/);
   },
+  async "il rilevatore non arriva: lo dice, e il resto vale"(p) {
+    await cataloghi(p, (r) => r.abort()); await p.fill("#testo", "Il 31 giugno 2024. " + "Una frase qualunque per arrivare alle parole che servono. ".repeat(12)); await p.check("#ia"); await vai(p);
+    assert.match(await p.textContent("#avvisi"), /Non riuscito: Scritto da un'IA/); assert.ok((await titoli(p)).includes("Data che non esiste: 31 giugno 2024"));
+  },
   async "cataloghi in errore: mai «non trovata»"(p) {
     await cataloghi(p, (r) => r.fulfill({ status: 500, headers: { "access-control-allow-origin": "*" }, body: "guasto" })); await p.fill("#testo", "Testo." + BIB); await p.check("#online"); await vai(p); assert.deepEqual(await titoli(p), []);
   },

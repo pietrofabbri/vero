@@ -11,11 +11,12 @@ Una decisione cambiata non si cancella: si segna «superata da V-xx». **Provvis
 | V-05 | 2026-12-26 | La ricerca delle fonti online parte solo se si spunta la casella | Le voci della bibliografia vanno a servizi esterni | Provvisoria |
 | V-06 | 2026-12-26 | Si usa la stessa chiave Google Libri di REV | È già pubblica, vale solo da `pietrofabbri.github.io` e per i soli libri. I due siti dividono lo stesso limite di richieste | Provvisoria |
 | V-07 | 2026-12-26 | Il confronto dà solo «Da guardare», mai «Errore», ed è segnato «sperimentale» | Text Integrity non ha ancora la seconda prova alla cieca né una valutazione pubblicata | Attiva finché mancano |
+| V-08 | 2026-12-26 | Vero non rifà ciò che un'IA sa già fare: tiene ciò che un'IA può sbagliare, fin dove è possibile. Niente lettura del senso delle frasi | Richiesta della proprietaria. Un'IA che legge ha trovato 35 cambi di senso su 35 (`docs/piano.md`) | Attiva |
+| V-09 | 2026-12-26 | Al centro c'è il rilevatore: quali passaggi sembrano scritti da un'IA. Un modello aperto gira nel browser, solo con la casella spuntata; il testo non parte | Richiesta della proprietaria. Misure e limiti in `docs/rilevatore.md` | Attiva; modello e soglie provvisori |
+| V-10 | 2026-12-26 | Le regole di coerenza e confronto restano, ma non si allargano più al senso delle frasi | Danno una prova, sono sempre uguali, non costano e tengono il testo sul computer. Però in una prova da 33.000 caratteri un'IA ha trovato tutto da sola: se non servono, si tolgono | Provvisoria |
 
 ## Aperte
 
-- **«Scrittura con IA»:** controllare gli errori tipici dell'IA, riconoscere i testi scritti dall'IA, o tutte e due.
 - **Nome:** «Vero» promette più di ciò che lo strumento fa, perché non giudica se un fatto è vero.
 - **Regola di REV (D-04):** si verificano le fonti, non la verità delle tesi. Va riscritta prima di cercare le frasi senza prova.
-- **Un servizio di IA** per «la fonte lo dice davvero?»: quale, chi paga, con quale consenso.
 - **Che cosa succede al sito di REV** quando questa app sarà pronta.

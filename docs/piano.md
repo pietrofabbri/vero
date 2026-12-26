@@ -58,14 +58,15 @@ Dopo le ultime correzioni, sulla sesta serie già letta, le regole con il modell
 
 **Non provato:** Safari vero, un telefono vero, Google Libri, DataCite, OpenAlex e doi.org dal sito online.
 
+**Che cosa sbaglia davvero un'IA (26 dicembre).** Claude Sonnet, solo leggendo e senza strumenti, su un testo di 33.000 caratteri: 14 errori interni su 14 (calendario, percentuali, somme, età, cognomi), 14 differenze su 14 tra due versioni, 26 giudizi giusti su 26 in bibliografia. Vero sullo stesso testo: 9 errori interni su 14, perché non guarda le somme e sulle età tollera qualche anno. È una prova sola, con un testo regolare e opere quasi tutte famose. Sulle fonti l'IA giudica a memoria e lo dice: «non la conosco» non vuol dire «non esiste», e lì la ricerca nei cataloghi resta utile.
+
 ## Prossimi passi
-0. **Decidere chi legge il senso delle frasi:** il Claude della proprietaria (testo da copiare e risposta da riportare), un servizio a pagamento dentro Vero, o solo il modello piccolo sul computer. Il modello piccolo è pronto e provato in Chrome e Firefox, in WebKit non parte; non è nella repo.
+0. **Rilevatore:** provarlo su testi veri della proprietaria, umani e di IA, e rivedere le soglie (`docs/rilevatore.md`).
 1. **Un testo vero della proprietaria**, letto insieme: quali segnalazioni servono, quali disturbano. Il testo non entra nella repo.
 2. **Meno falsi allarmi nel confronto** e quote e date di vita più solide; poi una misura su testi nuovi, mai visti (la metà B è già stata usata).
 3. **Molte più fonti dal sito online**, con Google Libri e Open Library che rispondono.
 4. **Frasi senza prova:** elenco delle affermazioni da verificare senza fonte. Prima va chiusa la regola D-04.
 5. **Qualità della scrittura:** frasi lunghe, ripetizioni, formule vuote; per la grammatica valutare LanguageTool.
-6. **La fonte lo dice davvero?** Richiede un servizio di IA: prima la decisione su costo e consenso.
 
 ## Che cosa aspetta altri progetti
 - Seconda prova alla cieca di Text Integrity (40 testi) e valutazione pubblicata: senza, il confronto resta sperimentale.

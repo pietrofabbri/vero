@@ -48,6 +48,12 @@ try {
     const nome = f.split("/").at(-1); await fino(`document.querySelector('#stato-testo').textContent.startsWith(${JSON.stringify(nome)})&&!/^.*lettura|leggo/i.test(document.querySelector('#stato-testo').textContent)`, 25, "file " + nome);
     console.log(await js("return document.querySelector('#stato-testo').textContent"));
   }
+  if (process.env.IA) { // il rilevatore: scarica 340 MB da Hugging Face. IA=/percorso/testo.txt con dentro un passaggio scritto da un'IA
+    await js("const e=document.querySelector('#testo');e.value=arguments[0];e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#originale').value='';document.querySelector('#ia').checked=true", await readFile(process.env.IA, "utf8"));
+    const via = Date.now(); await clic("#avvia"); await pausa(500); await fino("document.querySelector('#avanzamento').textContent==='Fatto.'", 200, "il rilevatore non finisce");
+    const visti = await js("return [...document.querySelectorAll('.scheda')].map(x=>x.querySelector('h3').textContent+' | '+x.querySelector('blockquote').textContent.slice(0,90))");
+    console.log("rilevatore:", visti, Date.now() - via, "ms"); assert.ok(visti.some((t) => /Sembra scritto da un'IA/.test(t)), await js("return document.querySelector('#limiti').textContent"));
+  }
   if (foto) await writeFile(join(foto, quale + ".png"), Buffer.from(await chiama("GET", s + "/screenshot"), "base64"));
   assert.deepEqual(await js("return guai"), []); console.log(quale + ": riuscito");
 } finally { if (s) await chiama("DELETE", s).catch(() => {}); guida.kill(); server.close(); }

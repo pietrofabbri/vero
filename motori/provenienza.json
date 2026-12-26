@@ -23,6 +23,19 @@
    "motori/text-integrity/text_integrity/validate_polarity.py": "e098c45ee85df840e1981236e2c6edce6a49bae33700ae2092f12299faed0d90"
   }
  },
+ "rilevatore": {
+  "pacchetto": "npm onnxruntime-web e @huggingface/tokenizers",
+  "versione": "1.31.1 e 0.3.0",
+  "licenza": "MIT e Apache-2.0",
+  "modello": "sloptotal/multilingual-fast-ai-detector @ c097a4ca9f515ab6df517685765437ba5d97e03e (MIT), scaricato dal browser",
+  "file": {
+   "motori/rilevatore/LEGGIMI.md": "72c8ac2ca44ff141636e4ce5192434e9a6372802e3722aec0a9aa452fca3b11b",
+   "motori/rilevatore/ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+   "motori/rilevatore/ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+   "motori/rilevatore/ort.wasm.min.mjs": "d2660d8fa03cc5e17dc9f77a27e622c109d46716305f3885ab3491d1d7358120",
+   "motori/rilevatore/tokenizers.min.mjs": "4878884d45fb48400e0cdb3c9ba1af906ea737260c7beda874aaae3b3490edd6"
+  }
+ },
  "pyodide": {
   "pacchetto": "npm pyodide",
   "versione": "314.0.8",

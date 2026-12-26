@@ -9,5 +9,6 @@ const impronte = (dir) => Object.fromEntries(file(dir).map((f) => [f, createHash
 writeFileSync(new URL("motori/provenienza.json", radice), JSON.stringify({
   rev: { repo: "pietrofabbri/rev", commit: rev, file: impronte("motori/rev/") },
   "text-integrity": { repo: "pietrofabbri/text-integrity-research", commit: ti, file: impronte("motori/text-integrity/text_integrity/") },
+  rilevatore: { pacchetto: "npm onnxruntime-web e @huggingface/tokenizers", versione: "1.31.1 e 0.3.0", licenza: "MIT e Apache-2.0", modello: "sloptotal/multilingual-fast-ai-detector @ c097a4ca9f515ab6df517685765437ba5d97e03e (MIT), scaricato dal browser", file: impronte("motori/rilevatore/") },
   pyodide: { pacchetto: "npm pyodide", versione: "314.0.8", licenza: "MPL-2.0", file: impronte("motori/pyodide/") },
 }, null, 1) + "\n");

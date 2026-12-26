@@ -5,6 +5,7 @@ import { inFila, sintesi, inTesto } from "./rapporto.js";
 import * as coerenza from "../controlli/coerenza.js";
 import * as confronto from "../controlli/confronto.js";
 import * as fonti from "../controlli/fonti.js";
+import * as ia from "../controlli/ia.js";
 
 const $ = (id) => document.getElementById(id);
 const crea = (tag, classe, testo) => { const e = document.createElement(tag); if (classe) e.className = classe; if (testo != null) e.textContent = testo; return e; };
@@ -58,6 +59,10 @@ $("modulo").addEventListener("submit", async (ev) => {
       dire("Confronto le due versioni. La prima volta serve qualche secondo in più…"); $("ferma").hidden = false;
       risultati.push(await prova("confronto", "Confronto con l'originale", () => confronto.controlla(originale, testo, $("lingua").value)));
     } else saltati.push("Confronto con l'originale");
+    if ($("ia").checked) {
+      dire("Preparo il rilevatore…"); $("ferma").hidden = false;
+      risultati.push(await prova("ia", "Scritto da un'IA?", () => ia.controlla(doc, ia.modello((n) => dire(`Scarico il rilevatore: ${n}%. Succede solo la prima volta…`)), (n, tot) => dire(`Leggo come è scritto: ${n} di ${tot}…`))));
+    } else saltati.push("Scritto da un'IA?");
     if ($("online").checked) {
       dire("Cerco le fonti nei cataloghi…"); $("ferma").hidden = false;
       risultati.push(await prova("fonti", "Fonti", () => fonti.controlla(doc, (n, tot) => dire(`Fonti: ${n} di ${tot}…`))));
@@ -66,7 +71,7 @@ $("modulo").addEventListener("submit", async (ev) => {
     mostra(); dire("Fatto.");
   } finally { $("avvia").disabled = false; $("ferma").hidden = true; }
 });
-$("ferma").addEventListener("click", () => { confronto.ferma(); globalThis.REV_CHECKER.stop(); });
+$("ferma").addEventListener("click", () => { confronto.ferma(); ia.ferma(); globalThis.REV_CHECKER.stop(); });
 
 function mostra() {
   const s = sintesi(ultimo.risultati, ultimo.saltati);
