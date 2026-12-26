@@ -4,7 +4,7 @@
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 import { estratto } from "../assets/documento.js";
-import { filtraDati, precisazioniPerse, stessoSenso, verbiModali } from "./equivalenze.js";
+import { accoppia, filtraDati, frasiSpostate, giaDetto, monete, precisazioniPerse, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
 import { citazioni, nomi as nomiDiversi, SENZA_NOMI } from "./nomi-citazioni.js";
 
 export const LINGUE = { it: "Italiano", en: "Inglese", fr: "Francese", de: "Tedesco", es: "Spagnolo", pt: "Portoghese", nl: "Olandese", pl: "Polacco", ru: "Russo", tr: "Turco", id: "Indonesiano" };
@@ -24,7 +24,7 @@ export function traduci(esito, originale, modificato, lingua) {
     for (const x of g.changed) { via.splice(via.indexOf(x.original), 1); nuovi.splice(nuovi.indexOf(x.candidate), 1); }
     return { nome, tolto, aggiunto, via, nuovi, cambiati: g.changed };
   });
-  for (const { nome, tolto, aggiunto, via, nuovi, cambiati } of filtraDati(dati, originale, modificato, lingua)) {
+  for (const { nome, tolto, aggiunto, via, nuovi, cambiati } of filtraDati(dati, originale, modificato, lingua).map((g) => accoppia(g, originale, modificato))) {
     for (const x of cambiati) {
       s.push(segnalazione({ livello: "dubbio", titolo: `${nome} diverso: ${x.original} → ${x.candidate}`.replace("Data diverso", "Data diversa"), dove: trova(modificato, x.candidate),
         prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "Rimetti il dato dell'originale, se il cambiamento non è voluto." }));
@@ -37,10 +37,13 @@ export function traduci(esito, originale, modificato, lingua) {
     s.push(...precisazioniPerse(c.qualifier_uncertain, originale, modificato));
     c.rounding.forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `Numero arrotondato: ${x.original} → ${x.candidate}`, dove: trova(modificato, x.candidate), prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "Decidi se l'arrotondamento va bene." })));
   }
+  const ritoccate = citazioni(originale, modificato), precisate = c ? c.qualifier_changed : [];
   const nomi = { negation: "Negazione cambiata", modality: "Possibilità o obbligo cambiati", opposites: "Parola di senso contrario" }, cambi = esito.negazioni.changes || {};
-  for (const k of Object.keys(nomi)) (cambi[k] || []).filter((x) => !stessoSenso(k, x.original, x.candidate, lingua)).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: nomi[k], dove: x.candidate, prova: `Nell'originale: «${x.original}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })));
+  for (const k of Object.keys(nomi)) (cambi[k] || []).filter((x) => !stessoSenso(k, x.original, x.candidate, lingua) && !giaDetto(k, x.original, x.candidate, lingua, precisate, ritoccate.length)).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: nomi[k], dove: x.candidate, prova: `Nell'originale: «${x.original}».`, cosaFare: "Rileggi le due frasi: dicono la stessa cosa?" })));
 
-  s.push(...verbiModali(originale, modificato, lingua, s), ...nomiDiversi(originale, modificato, lingua), ...citazioni(originale, modificato));
+  s.push(...monete(originale, modificato).filter((x) => !s.some((y) => y.titolo.startsWith("Numero diverso") && y.dove === x.dove)));
+  s.push(...verbiModali(originale, modificato, lingua, s), ...nomiDiversi(originale, modificato, lingua), ...ritoccate);
+  s.push(...frasiSpostate(originale, modificato, lingua, s));
 
   const limiti = ["Non vede i contrari fuori elenco («evitando» che diventa «provocando»).", "Vale per due versioni nella stessa lingua: le traduzioni non sono ancora provate.", "Se l'originale è sbagliato, non se ne accorge."];
   if (SENZA_NOMI.includes(lingua)) limiti.unshift("In questa lingua i nomi cambiati non sono controllati.");
@@ -68,5 +71,6 @@ function nelLavoro(messaggio) {
 }
 
 export async function controlla(originale, modificato, lingua, esegui = nelLavoro) {
-  return traduci(await esegui({ originale, modificato, lingua, maxPolarita: MAX_POLARITA }), originale, modificato, lingua);
+  const o = uniforma(originale, lingua), m = uniforma(modificato, lingua);
+  return traduci(await esegui({ originale: o, modificato: m, lingua, maxPolarita: MAX_POLARITA }), o, m, lingua);
 }

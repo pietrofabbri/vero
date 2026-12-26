@@ -32,6 +32,8 @@ function propri(testo, tedesco) {
   return out;
 }
 
+const inizioFrase = (w) => /^(?:della|dalla|nella|alla|sulla|dello|degli|delle|come|dove|anche|with|from|dans|avec|pour|quando|mentre|secondo)$/i.test(w);
+
 export function nomi(originale, modificato, lingua = "it") {
   if (SENZA_NOMI.includes(lingua)) return [];
   const o = piatto(originale), n = piatto(modificato), A = propri(o, lingua === "de"), B = propri(n, lingua === "de");
@@ -51,7 +53,14 @@ export function nomi(originale, modificato, lingua = "it") {
     const b = nuovi.filter(([w]) => !usati.has("+" + w) && !w.startsWith(a[0]) && !a[0].startsWith(w)).map((x) => [distanza(a[0].toLowerCase(), x[0].toLowerCase()), x]).filter(([d, x]) => d <= (Math.min(a[0].length, x[0].length) >= 6 ? 2 : 1)).sort((x, y) => x[0] - y[0])[0];
     if (b) metti(a, b[1]);
   }
-  // 2. Un solo nome tolto e uno solo messo in due frasi che si corrispondono: Lubiana e Zagabria.
+  // 2. Nomi diversi al posto uguale: «Università di Pavia» e «Università di Padova», «nipote Elio» e «nipote Ennio».
+  const posto = (t, w) => { const m = new RegExp(`(?<!\\p{L})(\\p{L}{4,})\\s+(?:d[ia]\\s+|de[l]?\\s+|of\\s+|in\\s+|a\\s+)?${w}(?!\\p{L})`, "u").exec(t); return m && !inizioFrase(m[1]) ? m[1].toLowerCase() : ""; };
+  for (const a of via) {
+    if (usati.has(a[0])) continue;
+    const p = posto(o, a[0]), b = p ? nuovi.filter((x) => !usati.has("+" + x[0]) && posto(n, x[0]) === p) : [];
+    if (b.length === 1) metti(a, b[0]);
+  }
+  // 3. Un solo nome tolto e uno solo messo in due frasi che si corrispondono: Lubiana e Zagabria.
   if (lingua === "de") return out;
   const fB = frasi(n), gruppi = new Map();
   for (const a of via) if (!usati.has(a[0])) gruppi.set(a[1].nf, [...(gruppi.get(a[1].nf) || []), a]);
