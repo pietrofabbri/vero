@@ -1,6 +1,7 @@
-/* Il rilevatore gira qui, in un Web Worker. Da Hugging Face arrivano i file del modello; verso Hugging Face non parte nessun testo. */
+/* Il rilevatore gira qui, in un Web Worker: il voto è la somma di due giudici, il modello e lo stile (controlli/stile.js). Da Hugging Face arrivano i file del modello; verso Hugging Face non parte nessun testo. */
 import * as ort from "../motori/rilevatore/ort.wasm.min.mjs";
 import { Tokenizer } from "../motori/rilevatore/tokenizers.min.mjs";
+import { stile } from "./stile.js";
 
 const BASE = "https://huggingface.co/sloptotal/multilingual-fast-ai-detector/resolve/c097a4ca9f515ab6df517685765437ba5d97e03e/";
 ort.env.wasm.numThreads = 1;
@@ -20,12 +21,13 @@ async function prendi(nome, racconta) {
 const json = async (nome) => JSON.parse(new TextDecoder().decode(await prendi(nome)));
 let pronto;
 async function prepara() {
-  const [t, c] = await Promise.all([json("tokenizer.json"), json("tokenizer_config.json")]), parole = new Tokenizer(t, c);
+  const locale = fetch(new URL("./stile.bin", import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).catch(() => { throw new Error("non riesco a leggere una parte del rilevatore: ricarica la pagina e riprova"); });
+  const [t, c, pesi] = await Promise.all([json("tokenizer.json"), json("tokenizer_config.json"), locale.then((b) => new Int8Array(b))]), parole = new Tokenizer(t, c);
   const rete = await ort.InferenceSession.create(await prendi("onnx/model_int8.onnx", (scarico) => self.postMessage({ scarico })), { executionProviders: ["wasm"] });
   return async (testo) => {
     const ids = parole.encode(testo).ids.slice(0, 2048), n = ids.length;
     const esito = await rete.run({ input_ids: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, n]), attention_mask: new ort.Tensor("int64", new BigInt64Array(n).fill(1n), [1, n]) });
-    return esito.doc_logit.data[0];
+    return esito.doc_logit.data[0] + stile(testo, pesi);
   };
 }
 self.onmessage = async ({ data }) => {

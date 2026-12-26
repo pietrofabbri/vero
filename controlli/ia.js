@@ -1,11 +1,11 @@
 /*
- * Scritto da un'IA? Un piccolo modello legge il testo a pezzi e dice quali somigliano ai testi scritti dalle IA.
+ * Scritto da un'IA? Due giudici leggono il testo a pezzi, un modello e lo stile, e la somma dei voti dice quali somigliano ai testi scritti dalle IA.
  * Gira nel browser (controlli/ia-lavoro.js): il testo non parte. Le soglie vengono dalla misura in docs/rilevatore.md.
  * È un indizio, mai una prova: chi chiede all'IA di «sembrare umana» passa inosservato.
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 
-export const MISURE = { pezzo: 100, minimo: 80, soglia: 0.3, forte: 0.6, resto: -0.8, massimo: 400 };
+export const MISURE = { pezzo: 100, minimo: 80, soglia: 0.5, forte: 1.2, resto: -0.8, massimo: 400 };
 const parole = (t) => (t.match(/\S+/g) || []).length;
 
 /**
@@ -37,7 +37,7 @@ const LIMITI = [
 
 /** `vota(testo)` restituisce il voto del modello: più è alto, più il testo somiglia a quelli delle IA. */
 export async function controlla(doc, vota, avanza = () => {}) {
-  const base = { id: "ia", nome: "Scritto da un'IA?", versione: "SlopTotal multilingual 307M", sperimentale: true }, tutti = aPezzi(doc.corpo);
+  const base = { id: "ia", nome: "Scritto da un'IA?", versione: "SlopTotal multilingual 307M, stile 1", sperimentale: true }, tutti = aPezzi(doc.corpo);
   if (parole(doc.corpo.join(" ")) < MISURE.minimo) return risultato({ ...base, stato: "a-meta", sintesi: `Servono almeno ${MISURE.minimo} parole.`, limiti: ["Il testo è troppo corto per dire qualcosa.", ...LIMITI] });
   const pezzi = tutti.slice(0, MISURE.massimo), soli = [], coppie = [], quanti = pezzi.length * 2 - 1;
   for (const [i, p] of pezzi.entries()) {
@@ -49,7 +49,7 @@ export async function controlla(doc, vota, avanza = () => {}) {
   const s = trovati.map(([a, b]) => {
     const t = testo(a, b), w = t.split(/\s+/), forza = Math.max(...soli.slice(a, b + 1), ...coppie.slice(a, b));
     return segnalazione({ livello: "dubbio", titolo: forza >= MISURE.forte ? "Sembra scritto da un'IA" : "Forse scritto da un'IA", dove: w.length > 70 ? `${w.slice(0, 40).join(" ")} […] ${w.slice(-20).join(" ")}` : t,
-      prova: `${w.length} parole con un andamento tipico delle IA. ${forza >= MISURE.forte ? "Segnale forte: in prova l'hanno ricevuto anche 1 o 2 testi umani su 100." : "Segnale debole: in prova l'hanno ricevuto anche 3 o 4 testi umani su 100."}`, cosaFare: "Rileggi il passaggio e chiedi a chi l'ha scritto come ci ha lavorato: bozze, appunti, fonti." });
+      prova: `${w.length} parole con un andamento tipico delle IA. ${forza >= MISURE.forte ? "Segnale forte: in prova l'hanno ricevuto meno di 1 testo umano su 100." : "Segnale debole: in prova l'hanno ricevuto anche 1 o 2 testi umani su 100."}`, cosaFare: "Rileggi il passaggio e chiedi a chi l'ha scritto come ci ha lavorato: bozze, appunti, fonti." });
   });
   const limiti = tutti.length > pezzi.length ? [`Letti i primi ${pezzi.length} pezzi su ${tutti.length}.`, ...LIMITI] : LIMITI;
   return risultato({ ...base, stato: tutti.length > pezzi.length ? "a-meta" : "fatto", segnalazioni: s, limiti, sintesi: s.length ? `Circa il ${Math.max(1, Math.round((segnati / totale) * 100))}% del testo somiglia a quello scritto da un'IA.` : "Nessun passaggio somiglia abbastanza a un testo scritto da un'IA." });

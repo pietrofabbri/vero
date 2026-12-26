@@ -10,9 +10,9 @@ test("i pezzi non spezzano le frasi, non perdono parole e tengono gli a capo", (
   const lungo = aPezzi([frase(110) + " " + frase(110)]); assert.equal(lungo.length, 2); assert.equal(unisci(...lungo), frase(110) + " " + frase(110));
 });
 test("quali pezzi si indicano", () => {
-  assert.deepEqual(tratti([-2, 0.1, -2], [-1, -1]), []); assert.deepEqual(tratti([-2, 0.5, -2], [-1, -1]), [[1, 1]]);
-  assert.deepEqual(tratti([-2, 0, -0.5, -2], [-1, 0.3, -1]), [[1, 2]]); assert.deepEqual(tratti([-2, 0, -1.5], [-1, 0.3]), [[1, 1]]);
-  assert.deepEqual(tratti([0.3], []), [[0, 0]]); assert.deepEqual(tratti([0.25], []), []); assert.deepEqual(tratti([], []), []);
+  assert.deepEqual(tratti([-2, 0.3, -2], [-1, -1]), []); assert.deepEqual(tratti([-2, 0.7, -2], [-1, -1]), [[1, 1]]);
+  assert.deepEqual(tratti([-2, 0, -0.5, -2], [-1, 0.5, -1]), [[1, 2]]); assert.deepEqual(tratti([-2, 0, -1.5], [-1, 0.5]), [[1, 1]]);
+  assert.deepEqual(tratti([0.5], []), [[0, 0]]); assert.deepEqual(tratti([0.45], []), []); assert.deepEqual(tratti([], []), []);
 });
 test("indica il punto, rispetta il contratto e resta un dubbio", async () => {
   const r = await controlla(doc(frase(120, "casa"), frase(120, "robot"), frase(120, "mare")), async (t) => (/^robot/.test(t) ? 1.5 : -2));

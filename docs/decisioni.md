@@ -14,6 +14,7 @@ Una decisione cambiata non si cancella: si segna «superata da V-xx». **Provvis
 | V-08 | 2026-12-26 | Vero non rifà ciò che un'IA sa già fare: tiene ciò che un'IA può sbagliare, fin dove è possibile. Niente lettura del senso delle frasi | Richiesta della proprietaria. Un'IA che legge ha trovato 35 cambi di senso su 35 (`docs/piano.md`) | Attiva |
 | V-09 | 2026-12-26 | Al centro c'è il rilevatore: quali passaggi sembrano scritti da un'IA. Un modello aperto gira nel browser, solo con la casella spuntata; il testo non parte | Richiesta della proprietaria. Misure e limiti in `docs/rilevatore.md` | Attiva; modello e soglie provvisori |
 | V-10 | 2026-12-26 | Le regole di coerenza e confronto restano, ma non si allargano più al senso delle frasi | Danno una prova, sono sempre uguali, non costano e tengono il testo sul computer. Però in una prova da 33.000 caratteri un'IA ha trovato tutto da sola: se non servono, si tolgono | Provvisoria |
+| V-11 | 2026-12-26 | Al rilevatore si aggiunge un giudice dello stile, addestrato qui su libri e pagine italiane. Nella repo solo i pesi e lo script, mai i testi | Richiesta della proprietaria («prendi dei libri in italiano»). Le accuse sbagliate scendono da 11 a 3 su 350 (`docs/rilevatore.md`) | Provvisoria finché non è provato su testi veri |
 
 ## Aperte
 
