@@ -1,0 +1,41 @@
+{
+ "rev": {
+  "repo": "pietrofabbri/rev",
+  "commit": "896a587c1622e7e2fabef23c5782c6727070e8d8",
+  "file": {
+   "motori/rev/checker.js": "3b2c34e87053f76651b5db5b1106d16fd43f2c6b2f93eca01e7ed7d6e7f2919c",
+   "motori/rev/estrai.js": "fe19947546fc47e78778250736d5f7d55aea3ce111c0fb6fddbf789c88d3c292",
+   "motori/rev/package.json": "d18f120db5a99372058690f86a1332484253e3cdbdbddbc0f5effa6a392b26e0",
+   "motori/rev/vendor/pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "motori/rev/vendor/pdfjs/README.txt": "09233a7b6dd9de2d2e9fb981a0e86dc7472e8a8427cc46739f96f329aa39ba1d",
+   "motori/rev/vendor/pdfjs/pdf.mjs": "ecb12f031c292f4e8ed8c24c934cd7933f6f095ed38068533b38ddb1ecb4664b",
+   "motori/rev/vendor/pdfjs/pdf.worker.mjs": "b78f1b7af95f384f1b5f965736d5d21ab78d247bbeff89d35f3c95c7c99c7747"
+  }
+ },
+ "text-integrity": {
+  "repo": "pietrofabbri/text-integrity-research",
+  "commit": "d9f4fffdb026513e64e97f990fffde43aabd127e",
+  "file": {
+   "motori/text-integrity/text_integrity/__init__.py": "41e4341c01f886d6eb6dec94037e8a81ee8b49de5e4d4661c39c0dcbbeb1c821",
+   "motori/text-integrity/text_integrity/number_qualifiers.py": "f6836a3bd8fe2a0d8cbb3d3c29e8da2ef10fe77f634d21796aa79cb74db45f0c",
+   "motori/text-integrity/text_integrity/number_words.py": "ba0860ea4da653dd58aae15dc3c36f7be2fe842db81995dafcf96c0d2cdba345",
+   "motori/text-integrity/text_integrity/unit_words.py": "2f08abdb42a0a0ba29baa614cfe1a4a3c66f158d38c6854f27c645a5197f4427",
+   "motori/text-integrity/text_integrity/validate_numeric.py": "f29046e4a895c51357b2ff25bd9ce42e56a8f74b0c24b66cf225baac13ec47c5",
+   "motori/text-integrity/text_integrity/validate_polarity.py": "e098c45ee85df840e1981236e2c6edce6a49bae33700ae2092f12299faed0d90"
+  }
+ },
+ "pyodide": {
+  "pacchetto": "npm pyodide",
+  "versione": "314.0.8",
+  "licenza": "MPL-2.0",
+  "file": {
+   "motori/pyodide/LICENSE": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+   "motori/pyodide/README.md": "7d434f487a81a9ea4944000fbbb5a771da89ca32fd1ff5edca0c5954b90cedec",
+   "motori/pyodide/pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+   "motori/pyodide/pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+   "motori/pyodide/pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+   "motori/pyodide/pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+   "motori/pyodide/python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+  }
+ }
+}

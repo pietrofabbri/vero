@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://api.crossref.org https://api.datacite.org https://doi.org https://api.openalex.org https://openlibrary.org https://www.googleapis.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Vero · Controlla il testo</title>
+<link rel="stylesheet" href="assets/stile.css">
+<link rel="icon" href="assets/icona.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+  <header>
+    <p class="marchio">Vero <span>prova, non ancora un servizio</span></p>
+    <h1>Controlla il testo prima che lo leggano gli altri</h1>
+    <p class="guida">Trova le contraddizioni, le fonti da verificare e i dati cambiati tra due versioni. Ogni segnalazione ha la sua prova: decidi tu.</p>
+  </header>
+
+  <form id="modulo">
+    <section class="campo">
+      <div class="testata"><label for="testo">Il testo da controllare</label>
+        <label class="file">Carica Word, PDF o testo<input type="file" id="file-testo" accept=".docx,.pdf,.txt,.md"></label></div>
+      <textarea id="testo" rows="12" spellcheck="false" placeholder="Incolla qui il testo, con la bibliografia se c'è."></textarea>
+      <p class="nota" id="stato-testo" role="status"></p>
+    </section>
+
+    <details id="blocco-originale">
+      <summary>Ho anche la versione di partenza</summary>
+      <section class="campo">
+        <div class="testata"><label for="originale">La versione di partenza</label>
+          <label class="file">Carica Word, PDF o testo<input type="file" id="file-originale" accept=".docx,.pdf,.txt,.md"></label></div>
+        <textarea id="originale" rows="8" spellcheck="false" placeholder="Il testo prima della revisione, nella stessa lingua."></textarea>
+        <p class="nota" id="stato-originale" role="status"></p>
+        <p><label for="lingua">Lingua dei due testi</label> <select id="lingua"></select></p>
+      </section>
+    </details>
+
+    <p class="scelta"><input type="checkbox" id="online"><label for="online">Cerca anche le fonti nei cataloghi online. <span>Le voci della bibliografia vengono inviate a Crossref, DataCite, doi.org, OpenAlex, Open Library e Google Libri. Il resto del testo non lascia questo computer.</span></label></p>
+
+    <div class="azioni"><button type="submit" id="avvia">Controlla</button><button type="button" id="ferma" class="secondario" hidden>Interrompi le fonti</button><p id="avanzamento" role="status" aria-live="polite"></p></div>
+  </form>
+
+  <section id="rapporto" hidden aria-labelledby="titolo-rapporto">
+    <h2 id="titolo-rapporto" tabindex="-1">Rapporto</h2>
+    <p id="testa"></p>
+    <div id="avvisi"></div>
+    <ol id="segnalazioni"></ol>
+    <h3>Che cosa non è stato controllato</h3>
+    <div id="limiti"></div>
+    <div class="firma">
+      <p><label for="firma">Chi ha rivisto il rapporto</label><input id="firma" autocomplete="name" placeholder="Nome e cognome"></p>
+      <button type="button" id="scarica">Scarica il rapporto</button>
+    </div>
+  </section>
+</main>
+<script src="assets/configurazione.js"></script>
+<script src="motori/rev/checker.js"></script>
+<script src="motori/rev/estrai.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
