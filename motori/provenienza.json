@@ -5,7 +5,6 @@
   "file": {
    "motori/rev/checker.js": "3b2c34e87053f76651b5db5b1106d16fd43f2c6b2f93eca01e7ed7d6e7f2919c",
    "motori/rev/estrai.js": "fe19947546fc47e78778250736d5f7d55aea3ce111c0fb6fddbf789c88d3c292",
-   "motori/rev/package.json": "d18f120db5a99372058690f86a1332484253e3cdbdbddbc0f5effa6a392b26e0",
    "motori/rev/vendor/pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
    "motori/rev/vendor/pdfjs/README.txt": "09233a7b6dd9de2d2e9fb981a0e86dc7472e8a8427cc46739f96f329aa39ba1d",
    "motori/rev/vendor/pdfjs/pdf.mjs": "ecb12f031c292f4e8ed8c24c934cd7933f6f095ed38068533b38ddb1ecb4664b",
