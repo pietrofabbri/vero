@@ -4,7 +4,7 @@
  */
 import { risultato, segnalazione } from "../assets/contratto.js";
 import { estratto } from "../assets/documento.js";
-import { accoppia, filtraDati, frasiSpostate, frazioniPrecise, giaDetto, monete, precisazioniPerse, predicatiNegati, somiglianza, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
+import { accoppia, doveri, filtraDati, frasiSpostate, frazioniPrecise, giaDetto, limiteUguale, monete, precisazioniPerse, predicatiNegati, somiglianza, stessoSenso, uniforma, verbiModali } from "./equivalenze.js";
 import { citazioni, nomi as nomiDiversi, SENZA_NOMI } from "./nomi-citazioni.js";
 
 export const LINGUE = { it: "Italiano", en: "Inglese", fr: "Francese", de: "Tedesco", es: "Spagnolo", pt: "Portoghese", nl: "Olandese", pl: "Polacco", ru: "Russo", tr: "Turco", id: "Indonesiano" };
@@ -33,7 +33,7 @@ export function traduci(esito, originale, modificato, lingua) {
     nuovi.forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `${aggiunto}: ${x}`, dove: trova(modificato, x), prova: "C'è nella nuova versione e non nell'originale.", cosaFare: "Controlla da dove viene." })));
   }
   if (c) {
-    c.qualifier_changed.forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `Precisazione cambiata: ${x.original} → ${x.candidate}`, dove: trova(modificato, x.candidate), prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "«Almeno», «circa» e «al massimo» cambiano il significato: rimetti la parola giusta." })));
+    c.qualifier_changed.filter((x) => !(lingua === "it" && limiteUguale(x, originale, modificato))).forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `Precisazione cambiata: ${x.original} → ${x.candidate}`, dove: trova(modificato, x.candidate), prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "«Almeno», «circa» e «al massimo» cambiano il significato: rimetti la parola giusta." })));
     s.push(...precisazioniPerse(c.qualifier_uncertain, originale, modificato));
     c.rounding.forEach((x) => s.push(segnalazione({ livello: "dubbio", titolo: `Numero arrotondato: ${x.original} → ${x.candidate}`, dove: trova(modificato, x.candidate), prova: `Nell'originale: «${trova(originale, x.original)}».`, cosaFare: "Decidi se l'arrotondamento va bene." })));
   }
@@ -45,6 +45,7 @@ export function traduci(esito, originale, modificato, lingua) {
   s.push(...verbiModali(originale, modificato, lingua, s), ...nomiDiversi(originale, modificato, lingua), ...ritoccate);
   s.push(...frasiSpostate(originale, modificato, lingua, s));
   s.push(...predicatiNegati(originale, modificato, lingua, s), ...frazioniPrecise(originale, modificato, lingua));
+  s.push(...doveri(originale, modificato, lingua, s));
 
   const limiti = ["Non vede i contrari fuori elenco («evitando» che diventa «provocando»).", "Vale per due versioni nella stessa lingua: le traduzioni non sono ancora provate.", "Se l'originale è sbagliato, non se ne accorge."];
   if (SENZA_NOMI.includes(lingua)) limiti.unshift("In questa lingua i nomi cambiati non sono controllati.");
